@@ -1,0 +1,498 @@
+{
+  "capture_id": "dist_5cm_750MHz_rep4",
+  "distance_cm": 5.0,
+  "rep_index": 4,
+  "notes": "spatial_r=5.0cm_f=750.0MHz_rep=4",
+  "config": {
+    "center_freq_hz": 750000000.0,
+    "sample_rate_hz": 2400000.0,
+    "gain_db": 36.4,
+    "workload_duration_s": 14.0,
+    "pre_quiet_s": 3.0,
+    "modulation_hz": 0.5,
+    "kernel": "mixed",
+    "threads": 2
+  },
+  "local_npz": "experiment/data/raw/dist_5cm_750MHz_rep4.npz",
+  "local_sdr_json": "experiment/data/metadata/dist_5cm_750MHz_rep4.json",
+  "sdr_job": {
+    "job_id": "win10-sdr-0f2da7088f",
+    "operation": "sdr_capture",
+    "target_agent_id": "win10-sdr",
+    "status": "completed",
+    "created_at": "2026-12-15T22:07:58.850741+00:00",
+    "assigned_at": "2026-12-15T22:07:59.367823+00:00",
+    "completed_at": "2026-12-15T22:08:30.807574+00:00",
+    "agent_id": "win10-sdr",
+    "result": {
+      "request_id": "win10-sdr-0f2da7088f",
+      "operation": "sdr_capture",
+      "status": "ok",
+      "stdout": "Captured 495 blocks (23.82s) clip=0.0000 drops=295 -> dist_5cm_750MHz_rep4.npz",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T22:08:00.764109+00:00",
+      "completion_timestamp": "2026-12-15T22:08:31.508862+00:00",
+      "duration_ms": 30739.494499999637,
+      "data": {
+        "capture_id": "dist_5cm_750MHz_rep4",
+        "job_id": "win10-sdr-0f2da7088f",
+        "tag": "d=5.0cm_rep=4_mixed",
+        "is_hardware": true,
+        "device": "Genuine RTL-SDR Blog V3 (Manual Gain 36.4 dB, AGC OFF)",
+        "center_freq_hz": 750000000.0,
+        "sample_rate_hz": 2400000.0,
+        "requested_gain_db": 36.4,
+        "actual_gain_db": 36.4,
+        "agc_enabled": false,
+        "block_size": 65536,
+        "n_blocks": 495,
+        "expected_block_dt_s": 0.027306666666666667,
+        "actual_duration_s": 23.8176758,
+        "effective_frame_rate_hz": 20.7828842812614,
+        "t_start_utc_ns": 1797372482771790100,
+        "t_end_utc_ns": 1797372506596120900,
+        "max_clip_frac": 0.0,
+        "mean_clip_frac": 0.0,
+        "suspected_dropped_blocks": 295,
+        "mean_block_power_dbfs": -35.103599548339844,
+        "std_block_power_dbfs": 0.26196566224098206,
+        "median_noise_floor_dbfs": -72.2723388671875,
+        "peak_psd_dbfs": -45.4550895690918,
+        "peak_psd_freq_hz": 750012890.625,
+        "raw_iq_burst_len": 262144,
+        "clock_sync_before": {
+          "ok": true,
+          "best_rtt_ms": 363.2607,
+          "best_offset_ms": 1026.945308,
+          "uncertainty_ms": 181.63035,
+          "median_offset_ms": 1023.327459,
+          "trials": 5
+        },
+        "clock_sync_after": {
+          "ok": true,
+          "best_rtt_ms": 347.6307,
+          "best_offset_ms": 1021.914769,
+          "uncertainty_ms": 173.81535,
+          "median_offset_ms": 1023.414001,
+          "trials": 3
+        },
+        "artifact_npz": "dist_5cm_750MHz_rep4.npz",
+        "artifact_json": "dist_5cm_750MHz_rep4.json",
+        "size_bytes": 1174434
+      },
+      "raw": {}
+    },
+    "error_msg": ""
+  },
+  "workload_start": {
+    "job_id": "winxp-lab-4d47324ce5",
+    "operation": "start_workload",
+    "target_agent_id": "winxp-lab",
+    "status": "completed",
+    "created_at": "2026-12-15T22:08:03.979651+00:00",
+    "assigned_at": "2026-12-15T22:08:04.409675+00:00",
+    "completed_at": "2026-12-15T22:08:04.923976+00:00",
+    "agent_id": "winxp-lab",
+    "result": {
+      "request_id": "winxp-lab-4d47324ce5",
+      "operation": "start_workload",
+      "status": "ok",
+      "stdout": "Workload started: dist_5cm_750MHz_rep4",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T22:08:05.128Z",
+      "completion_timestamp": "2026-12-15T22:08:05.128Z",
+      "duration_ms": 0.458833,
+      "data": {
+        "busy_ms": 1000,
+        "duration_ms": 14000,
+        "duty_cycle": 0.5,
+        "experiment_id": "dist_5cm_750MHz_rep4",
+        "idle_ms": 1000,
+        "kernel": "mixed",
+        "mode": "modulated",
+        "modulation_hz": 0.5,
+        "start_utc": "2026-12-15T22:08:05.128Z",
+        "threads": 2
+      },
+      "raw": {
+        "completion_timestamp": "2026-12-15T22:08:05.128Z",
+        "data": {
+          "busy_ms": 1000,
+          "duration_ms": 14000,
+          "duty_cycle": 0.5,
+          "experiment_id": "dist_5cm_750MHz_rep4",
+          "idle_ms": 1000,
+          "kernel": "mixed",
+          "mode": "modulated",
+          "modulation_hz": 0.5,
+          "start_utc": "2026-12-15T22:08:05.128Z",
+          "threads": 2
+        },
+        "duration_ms": 0.458833,
+        "exit_code": 0,
+        "operation": "start_workload",
+        "request_id": "winxp-lab-4d47324ce5",
+        "start_timestamp": "2026-12-15T22:08:05.128Z",
+        "status": "ok",
+        "stderr": "",
+        "stdout": "Workload started: dist_5cm_750MHz_rep4"
+      }
+    },
+    "error_msg": ""
+  },
+  "workload_final": {
+    "job_id": "winxp-lab-4db66c3ea4",
+    "operation": "get_workload_status",
+    "target_agent_id": "winxp-lab",
+    "status": "completed",
+    "created_at": "2026-12-15T22:08:30.959651+00:00",
+    "assigned_at": "2026-12-15T22:08:31.470150+00:00",
+    "completed_at": "2026-12-15T22:08:32.006227+00:00",
+    "agent_id": "winxp-lab",
+    "result": {
+      "request_id": "winxp-lab-4db66c3ea4",
+      "operation": "get_workload_status",
+      "status": "ok",
+      "stdout": "COMPLETED: dist_5cm_750MHz_rep4 (14.00s, 15 transitions)",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T22:08:32.191Z",
+      "completion_timestamp": "2026-12-15T22:08:32.191Z",
+      "duration_ms": 0.914908,
+      "data": {
+        "busy_ms": 1000,
+        "current_phase": "NONE",
+        "duration_ms": 14000,
+        "duty_cycle": 0.5,
+        "elapsed_ms": 14000.2,
+        "end_utc": "2026-12-15T22:08:19.144Z",
+        "experiment_id": "dist_5cm_750MHz_rep4",
+        "idle_ms": 1000,
+        "kernel": "mixed",
+        "mode": "modulated",
+        "modulation_hz": 0.5,
+        "progress_percent": 100,
+        "running": false,
+        "saved_csv_file": "workload_dist_5cm_750MHz_rep4.csv",
+        "saved_json_file": "workload_dist_5cm_750MHz_rep4.json",
+        "start_utc": "2026-12-15T22:08:05.144Z",
+        "state": "completed",
+        "tag": "spatial_r=5.0cm_f=750.0MHz_rep=4",
+        "threads": 2,
+        "total_work_chunks": 1370480,
+        "transition_count": 15,
+        "transitions": [
+          {
+            "actual_ms": 0.0200862,
+            "jitter_us": 20,
+            "phase": "BUSY",
+            "seq": 0,
+            "target_ms": 0,
+            "total_chunks": 0,
+            "utc_timestamp": "2026-12-15T22:08:05.144Z"
+          },
+          {
+            "actual_ms": 1014.48,
+            "jitter_us": 14478,
+            "phase": "IDLE",
+            "seq": 1,
+            "target_ms": 1000,
+            "total_chunks": 194681,
+            "utc_timestamp": "2026-12-15T22:08:06.158Z"
+          },
+          {
+            "actual_ms": 2000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 2,
+            "target_ms": 2000,
+            "total_chunks": 194682,
+            "utc_timestamp": "2026-12-15T22:08:07.143Z"
+          },
+          {
+            "actual_ms": 3031.53,
+            "jitter_us": 31526,
+            "phase": "IDLE",
+            "seq": 3,
+            "target_ms": 3000,
+            "total_chunks": 393165,
+            "utc_timestamp": "2026-12-15T22:08:08.175Z"
+          },
+          {
+            "actual_ms": 4000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 4,
+            "target_ms": 4000,
+            "total_chunks": 393167,
+            "utc_timestamp": "2026-12-15T22:08:09.143Z"
+          },
+          {
+            "actual_ms": 5004.63,
+            "jitter_us": 4631,
+            "phase": "IDLE",
+            "seq": 5,
+            "target_ms": 5000,
+            "total_chunks": 588477,
+            "utc_timestamp": "2026-12-15T22:08:10.148Z"
+          },
+          {
+            "actual_ms": 6000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 6,
+            "target_ms": 6000,
+            "total_chunks": 588478,
+            "utc_timestamp": "2026-12-15T22:08:11.144Z"
+          },
+          {
+            "actual_ms": 7013.76,
+            "jitter_us": 13757,
+            "phase": "IDLE",
+            "seq": 7,
+            "target_ms": 7000,
+            "total_chunks": 784504,
+            "utc_timestamp": "2026-12-15T22:08:12.158Z"
+          },
+          {
+            "actual_ms": 8000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 8,
+            "target_ms": 8000,
+            "total_chunks": 784505,
+            "utc_timestamp": "2026-12-15T22:08:13.144Z"
+          },
+          {
+            "actual_ms": 9014.59,
+            "jitter_us": 14590,
+            "phase": "IDLE",
+            "seq": 9,
+            "target_ms": 9000,
+            "total_chunks": 979726,
+            "utc_timestamp": "2026-12-15T22:08:14.158Z"
+          },
+          {
+            "actual_ms": 10000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 10,
+            "target_ms": 10000,
+            "total_chunks": 979727,
+            "utc_timestamp": "2026-12-15T22:08:15.144Z"
+          },
+          {
+            "actual_ms": 11000.9,
+            "jitter_us": 889,
+            "phase": "IDLE",
+            "seq": 11,
+            "target_ms": 11000,
+            "total_chunks": 1174269,
+            "utc_timestamp": "2026-12-15T22:08:16.145Z"
+          },
+          {
+            "actual_ms": 12000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 12,
+            "target_ms": 12000,
+            "total_chunks": 1174270,
+            "utc_timestamp": "2026-12-15T22:08:17.144Z"
+          },
+          {
+            "actual_ms": 13014,
+            "jitter_us": 14025,
+            "phase": "IDLE",
+            "seq": 13,
+            "target_ms": 13000,
+            "total_chunks": 1370478,
+            "utc_timestamp": "2026-12-15T22:08:18.158Z"
+          },
+          {
+            "actual_ms": 14000.2,
+            "jitter_us": 172,
+            "phase": "COMPLETED",
+            "seq": 14,
+            "target_ms": 14000,
+            "total_chunks": 1370480,
+            "utc_timestamp": "2026-12-15T22:08:19.144Z"
+          }
+        ]
+      },
+      "raw": {
+        "completion_timestamp": "2026-12-15T22:08:32.191Z",
+        "data": {
+          "busy_ms": 1000,
+          "current_phase": "NONE",
+          "duration_ms": 14000,
+          "duty_cycle": 0.5,
+          "elapsed_ms": 14000.2,
+          "end_utc": "2026-12-15T22:08:19.144Z",
+          "experiment_id": "dist_5cm_750MHz_rep4",
+          "idle_ms": 1000,
+          "kernel": "mixed",
+          "mode": "modulated",
+          "modulation_hz": 0.5,
+          "progress_percent": 100,
+          "running": false,
+          "saved_csv_file": "workload_dist_5cm_750MHz_rep4.csv",
+          "saved_json_file": "workload_dist_5cm_750MHz_rep4.json",
+          "start_utc": "2026-12-15T22:08:05.144Z",
+          "state": "completed",
+          "tag": "spatial_r=5.0cm_f=750.0MHz_rep=4",
+          "threads": 2,
+          "total_work_chunks": 1370480,
+          "transition_count": 15,
+          "transitions": [
+            {
+              "actual_ms": 0.0200862,
+              "jitter_us": 20,
+              "phase": "BUSY",
+              "seq": 0,
+              "target_ms": 0,
+              "total_chunks": 0,
+              "utc_timestamp": "2026-12-15T22:08:05.144Z"
+            },
+            {
+              "actual_ms": 1014.48,
+              "jitter_us": 14478,
+              "phase": "IDLE",
+              "seq": 1,
+              "target_ms": 1000,
+              "total_chunks": 194681,
+              "utc_timestamp": "2026-12-15T22:08:06.158Z"
+            },
+            {
+              "actual_ms": 2000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 2,
+              "target_ms": 2000,
+              "total_chunks": 194682,
+              "utc_timestamp": "2026-12-15T22:08:07.143Z"
+            },
+            {
+              "actual_ms": 3031.53,
+              "jitter_us": 31526,
+              "phase": "IDLE",
+              "seq": 3,
+              "target_ms": 3000,
+              "total_chunks": 393165,
+              "utc_timestamp": "2026-12-15T22:08:08.175Z"
+            },
+            {
+              "actual_ms": 4000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 4,
+              "target_ms": 4000,
+              "total_chunks": 393167,
+              "utc_timestamp": "2026-12-15T22:08:09.143Z"
+            },
+            {
+              "actual_ms": 5004.63,
+              "jitter_us": 4631,
+              "phase": "IDLE",
+              "seq": 5,
+              "target_ms": 5000,
+              "total_chunks": 588477,
+              "utc_timestamp": "2026-12-15T22:08:10.148Z"
+            },
+            {
+              "actual_ms": 6000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 6,
+              "target_ms": 6000,
+              "total_chunks": 588478,
+              "utc_timestamp": "2026-12-15T22:08:11.144Z"
+            },
+            {
+              "actual_ms": 7013.76,
+              "jitter_us": 13757,
+              "phase": "IDLE",
+              "seq": 7,
+              "target_ms": 7000,
+              "total_chunks": 784504,
+              "utc_timestamp": "2026-12-15T22:08:12.158Z"
+            },
+            {
+              "actual_ms": 8000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 8,
+              "target_ms": 8000,
+              "total_chunks": 784505,
+              "utc_timestamp": "2026-12-15T22:08:13.144Z"
+            },
+            {
+              "actual_ms": 9014.59,
+              "jitter_us": 14590,
+              "phase": "IDLE",
+              "seq": 9,
+              "target_ms": 9000,
+              "total_chunks": 979726,
+              "utc_timestamp": "2026-12-15T22:08:14.158Z"
+            },
+            {
+              "actual_ms": 10000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 10,
+              "target_ms": 10000,
+              "total_chunks": 979727,
+              "utc_timestamp": "2026-12-15T22:08:15.144Z"
+            },
+            {
+              "actual_ms": 11000.9,
+              "jitter_us": 889,
+              "phase": "IDLE",
+              "seq": 11,
+              "target_ms": 11000,
+              "total_chunks": 1174269,
+              "utc_timestamp": "2026-12-15T22:08:16.145Z"
+            },
+            {
+              "actual_ms": 12000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 12,
+              "target_ms": 12000,
+              "total_chunks": 1174270,
+              "utc_timestamp": "2026-12-15T22:08:17.144Z"
+            },
+            {
+              "actual_ms": 13014,
+              "jitter_us": 14025,
+              "phase": "IDLE",
+              "seq": 13,
+              "target_ms": 13000,
+              "total_chunks": 1370478,
+              "utc_timestamp": "2026-12-15T22:08:18.158Z"
+            },
+            {
+              "actual_ms": 14000.2,
+              "jitter_us": 172,
+              "phase": "COMPLETED",
+              "seq": 14,
+              "target_ms": 14000,
+              "total_chunks": 1370480,
+              "utc_timestamp": "2026-12-15T22:08:19.144Z"
+            }
+          ]
+        },
+        "duration_ms": 0.914908,
+        "exit_code": 0,
+        "operation": "get_workload_status",
+        "request_id": "winxp-lab-4db66c3ea4",
+        "start_timestamp": "2026-12-15T22:08:32.191Z",
+        "status": "ok",
+        "stderr": "",
+        "stdout": "COMPLETED: dist_5cm_750MHz_rep4 (14.00s, 15 transitions)"
+      }
+    },
+    "error_msg": ""
+  }
+}

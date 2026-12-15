@@ -1,0 +1,1952 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Detailed Three-Grid Convergence, Slit Singularity, and Faraday Post-Processing Derivations}
+\label{app:convergence}
+
+\subsection{Three-Grid Richardson Convergence Analysis}
+
+Let the three numerical solutions correspond
+to mesh parameters
+
+\begin{equation}
+    h,\qquad
+    \frac{h}{2},\qquad
+    \frac{h}{4}.
+\end{equation}
+
+Assume an asymptotic expansion of the form
+
+\begin{equation}
+    U_h
+    =
+    U_{\mathrm{exact}}
+    +
+    h^pW
+    +
+    o(h^p),
+\end{equation}
+
+where $W$ is the leading error function.
+
+For simultaneous temporal refinement with
+
+\begin{equation}
+    \dt\propto h,
+\end{equation}
+
+the observed rate represents the combined
+space-time discretization behavior.
+
+Define the coarse-to-fine difference
+
+\begin{equation}
+    e_c
+    =
+    P_{1\rightarrow3}U_h
+    -
+    U_{h/4}.
+\end{equation}
+
+Define the medium-to-fine difference
+
+\begin{equation}
+    e_m
+    =
+    P_{2\rightarrow3}U_{h/2}
+    -
+    U_{h/4}.
+\end{equation}
+
+Under the asymptotic expansion,
+
+\begin{align}
+    e_c
+    &\approx
+    \left[
+        h^p-\left(\frac{h}{4}\right)^p
+    \right]W
+    \\
+    &=
+    \left(\frac{h}{4}\right)^p
+    (4^p-1)W.
+\end{align}
+
+Similarly,
+
+\begin{align}
+    e_m
+    &\approx
+    \left[
+        \left(\frac{h}{2}\right)^p
+        -
+        \left(\frac{h}{4}\right)^p
+    \right]W
+    \\
+    &=
+    \left(\frac{h}{4}\right)^p
+    (2^p-1)W.
+\end{align}
+
+Taking the ratio of norms gives
+
+\begin{equation}
+    R
+    =
+    \frac{\norm{e_c}}{\norm{e_m}}
+    \approx
+    \frac{4^p-1}{2^p-1}.
+\end{equation}
+
+Since
+
+\begin{equation}
+    4^p-1
+    =
+    (2^p-1)(2^p+1),
+\end{equation}
+
+we obtain
+
+\begin{equation}
+    R\approx2^p+1.
+\end{equation}
+
+Solving for $p$,
+
+\begin{equation}
+    \boxed{
+    p_{\mathrm{Rich}}
+    =
+    \log_2(R-1)
+    }.
+\end{equation}
+
+For an asymptotically second-order method,
+
+\begin{equation}
+    p=2,
+\end{equation}
+
+the expected ratio is
+
+\begin{equation}
+    R=2^2+1=5.
+\end{equation}
+
+A direct use of
+
+\begin{equation}
+    \log_2(R)
+\end{equation}
+
+would instead produce
+
+\begin{equation}
+    \log_2(5)
+    \approx
+    2.32,
+\end{equation}
+
+which overestimates the order in this particular
+coarse-to-fine and medium-to-fine comparison.
+
+\begin{remark}
+The Richardson formula assumes that the solutions
+are in a common asymptotic convergence regime
+with a consistent leading error term.
+
+If this assumption is violated, the resulting
+quantity is an apparent convergence indicator
+rather than a reliable estimate of the
+formal method order.
+
+A small difference between two numerical grids
+does not, by itself, establish a small error
+relative to the exact solution.
+\end{remark}
+
+% ---------------------------------------------------------
+
+\subsection{Continuous and Discrete Error Norms}
+
+Let
+
+\begin{equation}
+    e_h
+    =
+    \sum_j e_j\phi_j
+\end{equation}
+
+denote the finite element difference function.
+
+The continuous $L^2$ norm is
+
+\begin{equation}
+    \norm{e_h}_{L^2(\Omega)}
+    =
+    \left(
+        \int_\Omega e_h^2\,\dd A
+    \right)^{1/2}.
+\end{equation}
+
+Let $M_0$ denote the unscaled finite element
+mass matrix:
+
+\begin{equation}
+    (M_0)_{ij}
+    =
+    \int_\Omega\phi_i\phi_j\,\dd A.
+\end{equation}
+
+Since the wave-equation mass matrix contains
+the factor $c^{-2}$,
+
+\begin{equation}
+    M_0=c^2M.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \boxed{
+    \norm{e_h}_{L^2(\Omega)}
+    =
+    \sqrt{e^TM_0e}
+    =
+    c\sqrt{e^TMe}
+    }.
+\end{equation}
+
+For relative error calculations, the factor
+$c$ cancels between the numerator and denominator.
+
+The continuous relative coarse-to-fine
+difference is
+
+\begin{equation}
+    \epsilon_c^{L^2}
+    =
+    \frac{
+        \norm{P_{1\rightarrow3}U_1-U_3}_{L^2}
+    }{
+        \norm{U_3}_{L^2}
+    }.
+\end{equation}
+
+The corresponding medium-to-fine difference is
+
+\begin{equation}
+    \epsilon_m^{L^2}
+    =
+    \frac{
+        \norm{P_{2\rightarrow3}U_2-U_3}_{L^2}
+    }{
+        \norm{U_3}_{L^2}
+    }.
+\end{equation}
+
+The unweighted discrete nodal norm is
+
+\begin{equation}
+    \norm{e}_{\ell^2}
+    =
+    \left(
+        \sum_{j=1}^{N}e_j^2
+    \right)^{1/2}.
+\end{equation}
+
+On nonuniform meshes, this norm weights nodes
+equally rather than weighting the physical area
+associated with each node.
+
+As a result, regions containing a high density
+of mesh nodes can contribute disproportionately
+to the unweighted nodal comparison.
+
+% ---------------------------------------------------------
+
+\subsection{Case 1:
+\texorpdfstring{$100$}{100} MHz Sub-Resonant Regime}
+
+The excitation frequency is
+
+\begin{equation}
+    f_1=\SI{100}{\mega\hertz}.
+\end{equation}
+
+The corresponding approximate wavelength is
+
+\begin{equation}
+    \lambda_1
+    =
+    \frac{3\times10^8}{100\times10^6}
+    =
+    3\ \mathrm{m}.
+\end{equation}
+
+This wavelength is significantly larger than
+the chassis dimensions.
+
+Moreover,
+
+\begin{equation}
+    f_1<f_{11}.
+\end{equation}
+
+Therefore, the source operates well below
+the first reference closed-cavity resonance.
+
+For comparison, the first nonzero transverse
+Dirichlet mode of an ideal uniform
+two-dimensional guide with width $L_y$ has
+the cutoff frequency
+
+\begin{equation}
+    f_{\mathrm{cutoff},1}
+    =
+    \frac{c}{2L_y}.
+\end{equation}
+
+For $L_y=0.20\ \mathrm{m}$,
+
+\begin{equation}
+    f_{\mathrm{cutoff},1}
+    =
+    \SI{750}{\mega\hertz}.
+\end{equation}
+
+This comparison helps explain why the
+corresponding guide mode would be evanescent
+at $\SI{100}{\mega\hertz}$.
+
+However, the finite slotted chassis is not
+identical to a uniform infinite waveguide.
+
+The open exterior can still support radiation,
+and leakage through the aperture is generally
+nonzero.
+
+The physically appropriate interpretation is
+that the model exhibits a predominantly
+sub-resonant, localized, and reactive response
+with relatively weak exterior radiation.
+
+% ---------------------------------------------------------
+
+\subsubsection{Reported Field Snapshot Behavior}
+
+The original simulation report describes four
+electric-field snapshots.
+
+At
+
+\begin{equation}
+    t_1=50.625\ \mathrm{ns},
+\end{equation}
+
+the field is concentrated around the
+effective CPU source.
+
+The reported peak electric-field magnitude
+is approximately
+
+\begin{equation}
+    \abs{E_z}_{\mathrm{peak}}
+    \sim
+    3\times10^{-4}\ \mathrm{V/m}.
+\end{equation}
+
+At
+
+\begin{equation}
+    t_2=101.250\ \mathrm{ns},
+\end{equation}
+
+the localized source-region response
+persists.
+
+At the later snapshot times,
+
+\begin{align}
+    t_3&=151.875\ \mathrm{ns},\\
+    t_4&=202.500\ \mathrm{ns},
+\end{align}
+
+the original report describes continued
+localization and weak exterior field levels.
+
+A visually negligible field on a color plot
+does not establish that the exterior field
+is mathematically zero.
+
+Indeed, the reported probe data show
+nonzero exterior electric-field values.
+
+% ---------------------------------------------------------
+
+\subsubsection{Execution Performance}
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{lrrrr}
+\toprule
+Level
+&
+$h$ (mm)
+&
+$\dt$ (ns)
+&
+Steps
+&
+Time (s)
+\\
+\midrule
+Coarse
+&12
+&0.625
+&324
+&0.52
+\\
+Medium
+&6
+&0.3125
+&648
+&2.30
+\\
+Fine
+&3
+&0.15625
+&1296
+&26.48
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported execution timings for Case 1.}
+
+\end{table}
+
+The final simulation time is
+
+\begin{equation}
+    T_1=202.5\ \mathrm{ns}.
+\end{equation}
+
+The RF period is
+
+\begin{equation}
+    T_{\mathrm{per},1}=10\ \mathrm{ns}.
+\end{equation}
+
+Therefore, the simulation spans
+
+\begin{equation}
+    \frac{T_1}{T_{\mathrm{per},1}}
+    =
+    20.25
+\end{equation}
+
+RF periods.
+
+The coarse, medium, and fine grids use
+approximately $16$, $32$, and $64$ time
+steps per RF period, respectively.
+
+% ---------------------------------------------------------
+
+\subsubsection{Continuous
+\texorpdfstring{$L^2$}{L2} Convergence Results}
+
+\begin{table}[H]
+\centering
+\small
+
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (ns)
+&
+$\epsilon_c$
+&
+$\epsilon_m$
+&
+$R$
+&
+$\log_2R$
+&
+$p_{\mathrm{Rich}}$
+\\
+\midrule
+50.625
+&$1.6099\times10^{-2}$
+&$3.5581\times10^{-3}$
+&4.524
+&2.18
+&1.82
+\\
+101.250
+&$1.6117\times10^{-2}$
+&$3.5581\times10^{-3}$
+&4.530
+&2.18
+&1.82
+\\
+151.875
+&$1.6083\times10^{-2}$
+&$3.5498\times10^{-3}$
+&4.531
+&2.18
+&1.82
+\\
+202.500
+&$1.6093\times10^{-2}$
+&$3.5590\times10^{-3}$
+&4.522
+&2.18
+&1.82
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported relative $L^2(\Omega)$
+differences for Case 1.}
+
+\end{table}
+
+% ---------------------------------------------------------
+
+\subsubsection{Discrete Nodal
+\texorpdfstring{$\ell^2$}{l2} Convergence Results}
+
+\begin{table}[H]
+\centering
+\small
+
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (ns)
+&
+$\epsilon_c$
+&
+$\epsilon_m$
+&
+$R$
+&
+$\log_2R$
+&
+$p_{\mathrm{Rich}}$
+\\
+\midrule
+50.625
+&$1.6647\times10^{-2}$
+&$4.1465\times10^{-3}$
+&4.015
+&2.01
+&1.59
+\\
+101.250
+&$1.6670\times10^{-2}$
+&$4.1489\times10^{-3}$
+&4.018
+&2.01
+&1.59
+\\
+151.875
+&$1.6638\times10^{-2}$
+&$4.1421\times10^{-3}$
+&4.017
+&2.01
+&1.59
+\\
+202.500
+&$1.6647\times10^{-2}$
+&$4.1496\times10^{-3}$
+&4.012
+&2.00
+&1.59
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported relative nodal differences
+for Case 1.}
+
+\end{table}
+
+The reported continuous convergence indicator
+is approximately
+
+\begin{equation}
+    p_{\mathrm{Rich}}\approx1.82.
+\end{equation}
+
+The nodal indicator is approximately
+
+\begin{equation}
+    p_{\mathrm{Rich}}\approx1.59.
+\end{equation}
+
+These values indicate that the solutions
+become closer under refinement.
+
+The continuous $L^2$ indicator is reasonably
+close to the second-order behavior expected
+for sufficiently smooth solutions.
+
+% ---------------------------------------------------------
+
+\subsubsection{Effect of Vent-Tip Singularities}
+
+The ventilation tips are idealized sharp
+metallic slit endpoints.
+
+Near a Dirichlet wedge of opening angle
+$\alpha$, a local harmonic singular mode
+has the form
+
+\begin{equation}
+    u(r,\theta)
+    \sim
+    r^{\pi/\alpha}
+    \sin
+    \left(
+        \frac{\pi\theta}{\alpha}
+    \right).
+\end{equation}
+
+For an ideal slit tip,
+
+\begin{equation}
+    \alpha=2\pi.
+\end{equation}
+
+The leading possible singular term is therefore
+
+\begin{equation}
+    u(r,\theta)
+    \sim
+    r^{1/2}\sin\left(\frac{\theta}{2}\right).
+\end{equation}
+
+Its gradient behaves approximately as
+
+\begin{equation}
+    \nabla u
+    \sim
+    r^{-1/2}.
+\end{equation}
+
+When the singular coefficient is nonzero,
+this behavior limits local Sobolev regularity.
+
+A representative regularity statement for
+the ideal slit-tip singularity is
+
+\begin{equation}
+    u\in H^{3/2-\epsilon}
+\end{equation}
+
+for positive $\epsilon$, while full
+$H^2$ regularity may fail.
+
+Such singularities can reduce the convergence
+rates of finite element methods relative to
+smooth-domain theoretical estimates.
+
+However, the observed value $1.82$ cannot
+be attributed uniquely to the singularity
+without additional numerical evidence.
+
+Other contributing factors include:
+
+\begin{itemize}
+    \item Local mesh grading.
+    \item Temporal discretization error.
+    \item Source regularity.
+    \item Artificial boundary approximation.
+    \item Pre-asymptotic convergence effects.
+\end{itemize}
+
+The singularity is therefore a plausible
+explanation rather than a separately verified
+cause of the observed convergence indicator.
+
+% ---------------------------------------------------------
+
+\subsection{Case 2:
+\texorpdfstring{$1$}{1} GHz Near-Resonant Regime}
+
+The second excitation frequency is
+
+\begin{equation}
+    f_2=\SI{1}{\giga\hertz}.
+\end{equation}
+
+Its approximate wavelength is
+
+\begin{equation}
+    \lambda_2
+    =
+    \frac{3\times10^8}{10^9}
+    =
+    0.30\ \mathrm{m}.
+\end{equation}
+
+This wavelength is comparable to the
+physical dimensions of the chassis.
+
+The excitation frequency is close to the
+reference $(2,1)$ closed-cavity eigenfrequency:
+
+\begin{equation}
+    f_{21}
+    \approx
+    \SI{1003.5}{\mega\hertz}.
+\end{equation}
+
+Consequently, the source may efficiently
+excite a two-lobe field configuration.
+
+The ventilation opening provides a mechanism
+through which the interior field can couple
+to exterior radiation.
+
+% ---------------------------------------------------------
+
+\subsubsection{Reported Field Snapshot Behavior}
+
+The original report describes the following
+field behavior.
+
+At
+
+\begin{equation}
+    t_1=10.0625\ \mathrm{ns},
+\end{equation}
+
+a two-lobe standing-wave configuration is
+observed inside the chassis.
+
+The reported electric-field magnitudes are
+of the order
+
+\begin{equation}
+    \abs{E_z}
+    \sim
+    4\times10^{-3}\ \mathrm{V/m}.
+\end{equation}
+
+At
+
+\begin{equation}
+    t_2=20.125\ \mathrm{ns},
+\end{equation}
+
+the field near the ventilation aperture
+couples to the exterior region.
+
+At the later snapshots,
+
+\begin{align}
+    t_3&=30.1875\ \mathrm{ns},\\
+    t_4&=40.250\ \mathrm{ns},
+\end{align}
+
+the original report describes persistent
+interior lobes together with outward
+propagating wavefronts.
+
+The exterior absorbing boundary reduces
+artificial reflection, but cannot be assumed
+to absorb every wave perfectly.
+
+% ---------------------------------------------------------
+
+\subsubsection{Execution Performance}
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{lrrrr}
+\toprule
+Level
+&
+$h$ (mm)
+&
+$\dt$ (ns)
+&
+Steps
+&
+Time (s)
+\\
+\midrule
+Coarse
+&12
+&0.0625
+&644
+&0.40
+\\
+Medium
+&6
+&0.03125
+&1288
+&4.35
+\\
+Fine
+&3
+&0.015625
+&2576
+&105.97
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported execution timings for Case 2.}
+
+\end{table}
+
+The final simulation time is
+
+\begin{equation}
+    T_2=40.25\ \mathrm{ns}.
+\end{equation}
+
+The RF period is
+
+\begin{equation}
+    T_{\mathrm{per},2}=1\ \mathrm{ns}.
+\end{equation}
+
+Hence, the simulation spans
+
+\begin{equation}
+    \frac{T_2}{T_{\mathrm{per},2}}
+    =
+    40.25
+\end{equation}
+
+RF periods.
+
+% ---------------------------------------------------------
+
+\subsubsection{Continuous
+\texorpdfstring{$L^2$}{L2} Convergence Results}
+
+\begin{table}[H]
+\centering
+\small
+
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (ns)
+&
+$\epsilon_c$
+&
+$\epsilon_m$
+&
+$R$
+&
+$\log_2R$
+&
+$p_{\mathrm{Rich}}$
+\\
+\midrule
+10.062
+&$6.6157\times10^{-2}$
+&$1.3984\times10^{-2}$
+&4.731
+&2.24
+&1.90
+\\
+20.125
+&$1.2036\times10^{-1}$
+&$1.4870\times10^{-2}$
+&8.094
+&3.02
+&2.83
+\\
+30.188
+&$2.3632\times10^{-1}$
+&$1.7949\times10^{-2}$
+&13.166
+&3.72
+&3.60
+\\
+40.250
+&$4.0115\times10^{-1}$
+&$2.3163\times10^{-2}$
+&17.319
+&4.11
+&4.03
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported relative $L^2(\Omega)$
+differences for Case 2.}
+
+\end{table}
+
+% ---------------------------------------------------------
+
+\subsubsection{Discrete Nodal
+\texorpdfstring{$\ell^2$}{l2} Convergence Results}
+
+\begin{table}[H]
+\centering
+\small
+
+\begin{tabular}{rrrrrr}
+\toprule
+$t$ (ns)
+&
+$\epsilon_c$
+&
+$\epsilon_m$
+&
+$R$
+&
+$\log_2R$
+&
+$p_{\mathrm{Rich}}$
+\\
+\midrule
+10.062
+&$6.4866\times10^{-2}$
+&$1.3560\times10^{-2}$
+&4.784
+&2.26
+&1.92
+\\
+20.125
+&$1.1842\times10^{-1}$
+&$1.4157\times10^{-2}$
+&8.364
+&3.06
+&2.88
+\\
+30.188
+&$2.3433\times10^{-1}$
+&$1.6871\times10^{-2}$
+&13.889
+&3.80
+&3.69
+\\
+40.250
+&$3.9946\times10^{-1}$
+&$2.1645\times10^{-2}$
+&18.455
+&4.21
+&4.13
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported relative nodal differences
+for Case 2.}
+
+\end{table}
+
+% ---------------------------------------------------------
+
+\subsubsection{Interpretation of the Apparent
+High Convergence Order}
+
+At the final snapshot,
+
+\begin{equation}
+    \epsilon_c^{L^2}
+    =
+    4.0115\times10^{-1}.
+\end{equation}
+
+Expressed as a percentage,
+
+\begin{equation}
+    \epsilon_c^{L^2}
+    \approx
+    40.11\%.
+\end{equation}
+
+The medium-to-fine difference is
+
+\begin{equation}
+    \epsilon_m^{L^2}
+    =
+    2.3163\times10^{-2},
+\end{equation}
+
+or approximately
+
+\begin{equation}
+    \epsilon_m^{L^2}
+    \approx
+    2.32\%.
+\end{equation}
+
+The resulting apparent Richardson indicator is
+
+\begin{equation}
+    p_{\mathrm{Rich}}
+    =
+    \log_2(17.319-1)
+    \approx
+    4.03.
+\end{equation}
+
+This value does not demonstrate fourth-order
+accuracy of the finite element method.
+
+Rather, the large discrepancy between the
+coarse and refined solutions suggests that
+the coarse solution may no longer belong to
+a common asymptotic convergence regime.
+
+A plausible explanation is the interaction
+between numerical phase dispersion and
+resonant sensitivity.
+
+For regular wave propagation, representative
+phase-error contributions scale as
+
+\begin{equation}
+    O((kh)^2)
+    \qquad\text{and}\qquad
+    O((\omega\dt)^2),
+\end{equation}
+
+where
+
+\begin{equation}
+    k=\frac{\omega}{c}.
+\end{equation}
+
+These errors may accumulate over many RF
+periods and alter the effective discrete
+cavity resonance.
+
+Near resonance, even a small shift in the
+numerical frequency can produce a substantial
+difference in the predicted field.
+
+Confirming this explanation would require
+additional calculations, such as:
+
+\begin{itemize}
+    \item A numerical eigenfrequency comparison.
+    \item A frequency sweep around the resonance.
+    \item Independent temporal refinement.
+    \item Additional spatial refinement levels.
+    \item Comparison against an analytical
+          or independently computed reference.
+\end{itemize}
+
+\begin{remark}
+The reported $2.32\%$ value is the relative
+medium-to-fine numerical discrepancy.
+
+It is not an independently established
+error of the fine-grid solution relative
+to the exact physical or mathematical
+solution.
+\end{remark}
+
+% ---------------------------------------------------------
+
+\subsection{Comparison of the Two Convergence Regimes}
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.9\textwidth,
+    height=7cm,
+    xlabel={Normalized simulation time $t/T$},
+    ylabel={Apparent convergence indicator},
+    xmin=0.2,
+    xmax=1.05,
+    ymin=0,
+    ymax=4.5,
+    grid=major,
+    legend pos=north west
+]
+
+\addplot[blue,thick,mark=*]
+coordinates {
+    (0.25,1.82)
+    (0.50,1.82)
+    (0.75,1.82)
+    (1.00,1.82)
+};
+
+\addlegendentry{100 MHz}
+
+\addplot[red,thick,mark=square*]
+coordinates {
+    (0.25,1.90)
+    (0.50,2.83)
+    (0.75,3.60)
+    (1.00,4.03)
+};
+
+\addlegendentry{1 GHz}
+
+\addplot[black,dashed]
+coordinates {
+    (0.2,2)
+    (1.05,2)
+};
+
+\addlegendentry{Reference order $p=2$}
+
+\end{axis}
+\end{tikzpicture}
+
+\caption{Apparent Richardson convergence indicators
+reproduced from the reported numerical data.
+The elevated 1 GHz indicator does not establish
+higher-order convergence.}
+
+\end{figure}
+
+% ---------------------------------------------------------
+
+\subsection{Faraday Loop-Probe Formulation}
+
+A physical magnetic loop antenna responds to
+time-varying magnetic flux.
+
+Faraday's law states
+
+\begin{equation}
+    \boxed{
+    \mathcal{E}(t)
+    =
+    -\frac{\dd\Phi_B}{\dd t}
+    }.
+\end{equation}
+
+The magnetic flux through a loop surface
+$\mathcal{S}$ is
+
+\begin{equation}
+    \Phi_B(t)
+    =
+    \int_{\mathcal{S}}
+    \mathbf{B}\cdot\mathbf{n}\,\dd S.
+\end{equation}
+
+For a stationary loop,
+
+\begin{equation}
+    \mathcal{E}(t)
+    =
+    -\int_{\mathcal{S}}
+    \frac{\partial\mathbf{B}}{\partial t}
+    \cdot\mathbf{n}\,\dd S.
+\end{equation}
+
+If the loop is sufficiently small and the
+magnetic field is approximately uniform
+across its surface, then
+
+\begin{equation}
+    \boxed{
+    \mathcal{E}(t)
+    \approx
+    -A_{\mathrm{loop}}
+    \mathbf{n}\cdot
+    \frac{\partial\mathbf{B}}{\partial t}
+    }.
+\end{equation}
+
+For a loop with $N_{\mathrm{turns}}$ equivalent
+turns under the same uniform-flux assumption,
+
+\begin{equation}
+    \mathcal{E}(t)
+    \approx
+    -N_{\mathrm{turns}}
+    A_{\mathrm{loop}}
+    \mathbf{n}\cdot
+    \frac{\partial\mathbf{B}}{\partial t}.
+\end{equation}
+
+Using the $\mathrm{TM}_z$ Maxwell relations,
+
+\begin{align}
+    \frac{\partial B_x}{\partial t}
+    &=
+    -\frac{\partial E_z}{\partial y},
+    \\
+    \frac{\partial B_y}{\partial t}
+    &=
+    \frac{\partial E_z}{\partial x}.
+\end{align}
+
+For a loop whose normal is oriented along
+the $y$ direction,
+
+\begin{equation}
+    \mathbf{n}
+    =
+    \widehat{\mathbf{y}},
+\end{equation}
+
+the induced voltage is approximated by
+
+\begin{equation}
+    \boxed{
+    \mathcal{E}(t)
+    \approx
+    -A_{\mathrm{loop}}
+    \frac{\partial E_z}{\partial x}
+    }.
+\end{equation}
+
+The dimensions are consistent:
+
+\begin{equation}
+    \mathrm{m^2}
+    \times
+    \frac{\mathrm{V}}{\mathrm{m^2}}
+    =
+    \mathrm{V}.
+\end{equation}
+
+The probe therefore measures a magnetic-flux
+derivative through an induced electromotive
+force.
+
+It does not directly measure the electric
+field $E_z$.
+
+A realistic antenna response may additionally
+depend on loop geometry, impedance, frequency
+response, electric-field coupling, cables,
+amplifiers, and receiver characteristics.
+
+% ---------------------------------------------------------
+
+\subsection{Magnetic Field Reconstruction}
+
+The magnetic field itself may be reconstructed
+from Faraday's law.
+
+Assuming zero initial magnetic field,
+
+\begin{equation}
+    B_x(x,y,t)
+    =
+    -\int_0^t
+    \frac{\partial E_z}{\partial y}(x,y,\xi)
+    \,\dd\xi.
+\end{equation}
+
+Similarly,
+
+\begin{equation}
+    B_y(x,y,t)
+    =
+    \int_0^t
+    \frac{\partial E_z}{\partial x}(x,y,\xi)
+    \,\dd\xi.
+\end{equation}
+
+For the loop voltage, this additional time
+integration is not required because the
+probe expression depends directly on
+$\partial_t\mathbf{B}$.
+
+% ---------------------------------------------------------
+
+\subsection{Magnetic Field Polarization and Symmetry}
+
+The computational geometry and source are
+symmetric about the line $y=0$.
+
+For the symmetric continuous solution,
+
+\begin{equation}
+    E_z(x,-y,t)
+    =
+    E_z(x,y,t).
+\end{equation}
+
+Thus, $E_z$ is an even function in $y$.
+
+Where the derivative exists, symmetry implies
+
+\begin{equation}
+    \frac{\partial E_z}{\partial y}(x,0,t)
+    =
+    0.
+\end{equation}
+
+From Faraday's law,
+
+\begin{equation}
+    \frac{\partial B_x}{\partial t}(x,0,t)
+    =
+    0.
+\end{equation}
+
+Given zero initial magnetic field,
+
+\begin{equation}
+    B_x(x,0,t)=0.
+\end{equation}
+
+The remaining in-plane magnetic component
+is $B_y$, satisfying
+
+\begin{equation}
+    \frac{\partial B_y}{\partial t}
+    =
+    \frac{\partial E_z}{\partial x}.
+\end{equation}
+
+Consequently, the ideal magnetic loop
+orientation for measurements along the
+symmetry line is
+
+\begin{equation}
+    \boxed{
+    \mathbf{n}
+    =
+    \widehat{\mathbf{y}}
+    }.
+\end{equation}
+
+The loop plane is parallel to the
+$xz$ plane.
+
+In a real three-dimensional computer chassis,
+this symmetry may be broken by internal
+components, multiple radiation sources,
+cables, and enclosure geometry.
+
+Therefore, the optimal physical orientation
+must ultimately be investigated experimentally.
+
+% ---------------------------------------------------------
+
+\subsection{Normalized Probe Attenuation}
+
+Let $A_{\mathcal{E}}(r)$ denote the chosen
+amplitude measure of the simulated induced
+electromotive force at distance $r$ from
+the ventilation aperture.
+
+For example, this quantity may represent
+the peak absolute voltage over a specified
+observation interval.
+
+Define a reference distance
+
+\begin{equation}
+    r_0=0.01\ \mathrm{m}.
+\end{equation}
+
+The normalized probe response is
+
+\begin{equation}
+    \boxed{
+    \mathcal{A}(r)
+    =
+    \frac{A_{\mathcal{E}}(r)}
+         {A_{\mathcal{E}}(r_0)}
+    }.
+\end{equation}
+
+The normalized response in decibels is
+
+\begin{equation}
+    \boxed{
+    L_{\mathrm{dB}}(r)
+    =
+    20\log_{10}
+    \left(
+        \mathcal{A}(r)
+    \right)
+    }.
+\end{equation}
+
+At the reference distance,
+
+\begin{equation}
+    L_{\mathrm{dB}}(r_0)=0.
+\end{equation}
+
+Negative values indicate a lower amplitude
+relative to the reference position.
+
+% ---------------------------------------------------------
+
+\subsection{Reported Loop-Probe Benchmark Data}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabular}{rrrrr}
+\toprule
+&
+\multicolumn{2}{c}{100 MHz}
+&
+\multicolumn{2}{c}{1 GHz}
+\\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+$r$ (m)
+&
+Normalized EMF
+&
+dB
+&
+Normalized EMF
+&
+dB
+\\
+\midrule
+0.01
+&1.000000
+&$0.00$
+&1.000000
+&$0.00$
+\\
+0.02
+&0.731414
+&$-2.72$
+&0.831256
+&$-1.61$
+\\
+0.05
+&0.268696
+&$-11.41$
+&0.557469
+&$-5.08$
+\\
+0.10
+&0.086225
+&$-21.29$
+&0.412962
+&$-7.68$
+\\
+0.20
+&0.025880
+&$-31.74$
+&0.301424
+&$-10.42$
+\\
+0.30
+&0.013881
+&$-37.15$
+&0.250335
+&$-12.03$
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported normalized magnetic loop-probe
+responses at selected distances.
+The decibel values follow the amplitude ratio
+definition.}
+
+\end{table}
+
+The separately reported electric-field peak
+values are presented below.
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{rrr}
+\toprule
+Distance (m)
+&
+100 MHz $E_z$ (V/m)
+&
+1 GHz $E_z$ (V/m)
+\\
+\midrule
+0.01
+&$1.130\times10^{-6}$
+&$1.455\times10^{-3}$
+\\
+0.02
+&$8.906\times10^{-7}$
+&$1.234\times10^{-3}$
+\\
+0.05
+&$5.104\times10^{-7}$
+&$8.586\times10^{-4}$
+\\
+0.10
+&$2.966\times10^{-7}$
+&$6.121\times10^{-4}$
+\\
+0.20
+&$1.788\times10^{-7}$
+&$4.201\times10^{-4}$
+\\
+0.30
+&$1.485\times10^{-7}$
+&$3.310\times10^{-4}$
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported peak electric-field values
+at external probe locations. These are distinct
+from the induced magnetic-loop voltage.}
+
+\end{table}
+
+% ---------------------------------------------------------
+
+\subsection{Attenuation Curve Comparison}
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=8cm,
+    xlabel={Distance from vent (cm)},
+    ylabel={Normalized probe response (dB)},
+    xmin=0,
+    xmax=31,
+    ymin=-40,
+    ymax=2,
+    grid=major,
+    legend pos=south west
+]
+
+\addplot[blue,very thick,mark=*]
+coordinates {
+    (1,0)
+    (2,-2.72)
+    (5,-11.41)
+    (10,-21.29)
+    (20,-31.74)
+    (30,-37.15)
+};
+
+\addlegendentry{100 MHz}
+
+\addplot[red,very thick,mark=square*]
+coordinates {
+    (1,0)
+    (2,-1.61)
+    (5,-5.08)
+    (10,-7.68)
+    (20,-10.42)
+    (30,-12.03)
+};
+
+\addlegendentry{1 GHz}
+
+\end{axis}
+\end{tikzpicture}
+
+\caption{Normalized loop-probe attenuation
+curves reproduced from the reported benchmark
+data. Each frequency is normalized to its own
+response at $r_0=1$ cm.}
+
+\end{figure}
+
+At $r=0.30\ \mathrm{m}$, the reported
+normalized response for Case 1 is
+
+\begin{equation}
+    \mathcal{A}_1(0.30)
+    =
+    0.013881.
+\end{equation}
+
+Its decibel representation is
+
+\begin{equation}
+    20\log_{10}(0.013881)
+    \approx
+    -37.15\ \mathrm{dB}.
+\end{equation}
+
+For Case 2,
+
+\begin{equation}
+    \mathcal{A}_2(0.30)
+    =
+    0.250335.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    20\log_{10}(0.250335)
+    \approx
+    -12.03\ \mathrm{dB}.
+\end{equation}
+
+The difference in normalized attenuation is
+
+\begin{equation}
+    (-12.03)-(-37.15)
+    =
+    25.12\ \mathrm{dB}.
+\end{equation}
+
+The results indicate that the simulated
+1 GHz loop-probe response decreases more
+slowly with distance than the 100 MHz
+response, relative to their respective
+reference positions.
+
+However, because each curve is normalized
+independently, the difference does not
+directly give the absolute voltage difference
+between the two frequencies.
+
+% ---------------------------------------------------------
+
+\subsection{Normalized Attenuation versus Shielding
+Effectiveness}
+
+The preceding results describe spatial
+attenuation relative to a reference
+position.
+
+They do not directly measure the absolute
+shielding effectiveness of the chassis.
+
+A conventional electric-field shielding
+effectiveness measurement would require
+a matched comparison such as
+
+\begin{equation}
+    \mathrm{SE}_E
+    =
+    20\log_{10}
+    \left(
+        \frac{
+            \abs{E_{\mathrm{unshielded}}}
+        }{
+            \abs{E_{\mathrm{shielded}}}
+        }
+    \right).
+\end{equation}
+
+The source strength, excitation frequency,
+probe position, and measurement conditions
+should be comparable.
+
+An analogous definition can be introduced
+for magnetic-field shielding effectiveness.
+
+A separate unshielded reference simulation
+would therefore be required to quantify
+the absolute shielding effectiveness of
+the modeled enclosure.
+
+% ---------------------------------------------------------
+
+\subsection{Power-Law Attenuation Model}
+
+A possible empirical attenuation model is
+
+\begin{equation}
+    A(r)=Cr^{-p}.
+\end{equation}
+
+Taking the natural logarithm,
+
+\begin{equation}
+    \ln A(r)
+    =
+    \ln C-p\ln r.
+\end{equation}
+
+Therefore, a least-squares fit in log-log
+coordinates can estimate the exponent $p$.
+
+Let
+
+\begin{align}
+    x_i&=\ln r_i,\\
+    y_i&=\ln A(r_i).
+\end{align}
+
+Then
+
+\begin{equation}
+    \boxed{
+    p
+    =
+    -
+    \frac{
+        \displaystyle
+        \sum_i(x_i-\overline{x})(y_i-\overline{y})
+    }{
+        \displaystyle
+        \sum_i(x_i-\overline{x})^2
+    }
+    }.
+\end{equation}
+
+The original report mentions a Case 1
+power-law exponent near $1.45$, but does
+not fully specify the fitting interval
+and procedure.
+
+Using an unweighted log-log least-squares
+fit over the six benchmark positions
+listed in this report gives approximately
+
+\begin{align}
+    p_{100\,\mathrm{MHz}}
+    &\approx1.31,
+    \\
+    p_{1\,\mathrm{GHz}}
+    &\approx0.42.
+\end{align}
+
+These are descriptive fits to the displayed
+benchmark data only.
+
+They do not establish a universal
+electromagnetic propagation law.
+
+Different fitting intervals, near-field
+effects, interference, and artificial
+boundary interactions may produce
+different fitted exponents.
+
+% ---------------------------------------------------------
+
+\subsection{Two-Dimensional versus Three-Dimensional
+Geometric Spreading}
+
+In a homogeneous two-dimensional exterior,
+an outgoing cylindrical time-harmonic wave
+can be represented using a Hankel function.
+
+For sufficiently large $kr$,
+
+\begin{equation}
+    H_0^{(1)}(kr)
+    \sim
+    \sqrt{\frac{2}{\pi kr}}
+    e^{i(kr-\pi/4)}.
+\end{equation}
+
+Consequently, the two-dimensional far-field
+amplitude behaves as
+
+\begin{equation}
+    \boxed{
+    \abs{u(r)}
+    \sim
+    r^{-1/2}
+    }.
+\end{equation}
+
+The corresponding far-field intensity or
+radial power flux per unit transverse
+circumferential length scales as
+
+\begin{equation}
+    I_{\mathrm{2D}}(r)
+    \sim
+    r^{-1}.
+\end{equation}
+
+For a three-dimensional outgoing spherical
+wave, the corresponding amplitude behaves as
+
+\begin{equation}
+    \boxed{
+    \abs{u(r)}
+    \sim
+    r^{-1}
+    }.
+\end{equation}
+
+Its intensity behaves as
+
+\begin{equation}
+    I_{\mathrm{3D}}(r)
+    \sim
+    r^{-2}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{lll}
+\toprule
+Characteristic
+&
+2D cylindrical wave
+&
+3D spherical wave
+\\
+\midrule
+Far-field amplitude
+&
+$r^{-1/2}$
+&
+$r^{-1}$
+\\
+Far-field intensity
+&
+$r^{-1}$
+&
+$r^{-2}$
+\\
+Amplitude change per
+&
+$-3.01$ dB
+&
+$-6.02$ dB
+\\
+distance doubling
+&
+&
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Idealized far-field geometric
+spreading comparison.}
+
+\end{table}
+
+These laws are far-field asymptotic
+relationships.
+
+They do not necessarily apply close to
+the source or aperture, where reactive
+fields, multiple radiation contributions,
+and interference may dominate.
+
+% ---------------------------------------------------------
+
+\subsection{Limitations of the Two-Dimensional Model}
+
+The model provides a controlled mathematical
+description of electromagnetic propagation.
+
+Nevertheless, several limitations must
+be recognized.
+
+\subsubsection{Translational Invariance}
+
+The assumption
+
+\begin{equation}
+    \frac{\partial}{\partial z}=0
+\end{equation}
+
+suppresses variations in the third spatial
+direction.
+
+Real computer chassis have finite height
+and support three-dimensional field modes.
+
+Additional longitudinal wavenumbers may
+occur in a three-dimensional modal
+description, for example,
+
+\begin{equation}
+    k_z=\frac{p\pi}{L_z}.
+\end{equation}
+
+Such terms can increase the frequency of
+corresponding modes.
+
+However, a full three-dimensional cavity
+also admits different mode families and
+boundary constraints. Its entire spectrum
+cannot be obtained by simply increasing
+every two-dimensional resonance frequency.
+
+\subsubsection{Ideal PEC Approximation}
+
+The chassis walls are treated as perfect
+conductors.
+
+The model neglects finite conductivity,
+ohmic losses, skin depth, seams, and
+electrical contacts.
+
+\subsubsection{Simplified CPU Source}
+
+The effective source is represented by
+a localized prescribed excitation.
+
+It does not reproduce the complete spatial
+current distribution of a real processor,
+motherboard, voltage regulator, or
+power supply.
+
+\subsubsection{Internal Component Scattering}
+
+Real internal components modify the
+electromagnetic field through reflection,
+dielectric loading, absorption, and
+scattering.
+
+These effects are not explicitly represented.
+
+\subsubsection{Artificial Boundary Reflection}
+
+The first-order Sommerfeld condition is
+an approximate radiation condition.
+
+Its performance depends on the distance
+of the artificial boundary, the direction
+of incoming wavefronts, and the numerical
+discretization.
+
+\subsubsection{Finite Simulation Duration}
+
+The simulations cover approximately
+20 and 40 RF periods.
+
+This may be insufficient to establish
+the exact steady-state behavior of
+a near-resonant configuration.
+
+\subsubsection{Measurement System Response}
+
+A real RTL-SDR receiver measures a
+filtered and amplified electrical signal.
+
+The raw SDR amplitude is not automatically
+a calibrated electric or magnetic field
+measurement.
+
+A quantitative comparison requires
+consistent gain settings, antenna
+orientation, calibration or normalization,
+background measurements, and an appropriate
+receiver model.
+
+\subsubsection{Physical Validation}
+
+Mesh convergence verifies numerical
+consistency but does not, by itself,
+validate the physical model.
+
+Experimental electromagnetic measurements
+are required to investigate agreement
+between the model and a real computer
+chassis.
+
+% =========================================================
+% SECTION 7
+% =========================================================

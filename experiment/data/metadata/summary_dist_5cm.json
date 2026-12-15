@@ -1,0 +1,48 @@
+{
+  "distance_cm": 5.0,
+  "gain_db": 36.4,
+  "rows": [
+    {
+      "dur_s": 25.0070679,
+      "amp_05hz_db": 0.06588274549428147,
+      "snr_db": 5.672053016212054,
+      "amp_05hz_lin": 5.244155204794148e-09,
+      "snr_lin": 5.51024156023888,
+      "noise_floor_dbfs": -64.60768127441406,
+      "clip_pct": 0.0,
+      "capture_id": "dist_5cm_880MHz_rep1",
+      "distance_cm": 5.0,
+      "center_mhz": 880.0,
+      "rep": 1,
+      "wl_s": 14.0
+    },
+    {
+      "dur_s": 24.4350167,
+      "amp_05hz_db": 0.06863974330429805,
+      "snr_db": 18.833331718551893,
+      "amp_05hz_lin": 5.505498927662049e-09,
+      "snr_lin": 19.683768568494376,
+      "noise_floor_dbfs": -64.59973907470703,
+      "clip_pct": 0.0,
+      "capture_id": "dist_5cm_880MHz_rep2",
+      "distance_cm": 5.0,
+      "center_mhz": 880.0,
+      "rep": 2,
+      "wl_s": 14.0
+    },
+    {
+      "dur_s": 24.2915995,
+      "amp_05hz_db": 0.07213467593668779,
+      "snr_db": 14.191341594061127,
+      "amp_05hz_lin": 5.821611505492139e-09,
+      "snr_lin": 13.930578165198963,
+      "noise_floor_dbfs": -64.58146667480469,
+      "clip_pct": 0.0,
+      "capture_id": "dist_5cm_880MHz_rep3",
+      "distance_cm": 5.0,
+      "center_mhz": 880.0,
+      "rep": 3,
+      "wl_s": 14.0
+    }
+  ]
+}

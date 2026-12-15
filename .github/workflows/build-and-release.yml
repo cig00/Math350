@@ -1,0 +1,167 @@
+name: Build Executables and Publish Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag (e.g. v1.0.0) when triggered manually'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-xp-agent:
+    name: Build EMLabAgent.exe (Win32 x86 XP SP3)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install lessmsi for XP SDK extraction
+        shell: pwsh
+        run: choco install lessmsi -y --no-progress
+
+      - name: Cache v141_xp toolchain
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LOCALAPPDATA }}\EMLab_v141_xp
+          key: v141-xp-toolchain-v1
+
+      - name: Build EMLabAgent.exe with v141_xp (32-bit static CRT)
+        working-directory: experiment/xp-agent
+        shell: pwsh
+        run: |
+          python build.py
+          if (-not (Test-Path "EMLabAgent.exe")) { throw "EMLabAgent.exe was not created." }
+          Get-Item "EMLabAgent.exe" | Format-List Name, Length
+
+      - name: Verify PE32 x86 Subsystem 5.01 header
+        working-directory: experiment/xp-agent
+        shell: pwsh
+        run: |
+          python -c "
+          import struct
+          data = open('EMLabAgent.exe', 'rb').read()
+          pe = struct.unpack_from('<I', data, 0x3C)[0]
+          machine = struct.unpack_from('<H', data, pe + 4)[0]
+          opt = pe + 24
+          magic = struct.unpack_from('<H', data, opt)[0]
+          maj_sub, min_sub = struct.unpack_from('<HH', data, opt + 48)
+          print(f'Machine=0x{machine:04x}, Magic=0x{magic:04x}, Subsystem={maj_sub}.{min_sub:02d}')
+          assert machine == 0x014c, 'Expected x86 (0x014c)'
+          assert (maj_sub, min_sub) == (5, 1), f'Expected XP subsystem 5.01, got {maj_sub}.{min_sub:02d}'
+          "
+
+      - name: Package Windows XP bundle
+        working-directory: experiment/xp-agent
+        shell: pwsh
+        run: |
+          Compress-Archive -Path EMLabAgent.exe, emlab_config.ini -DestinationPath EMLabAgent-win32-xp.zip -Force
+
+      - name: Upload EMLabAgent artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: emlab-xp-agent
+          path: |
+            experiment/xp-agent/EMLabAgent.exe
+            experiment/xp-agent/EMLabAgent-win32-xp.zip
+
+  build-sdr-station:
+    name: Build EMLab_RTL_Station_v2.exe (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        working-directory: experiment/sdr-station
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build standalone EMLab_RTL_Station_v2.exe via PyInstaller
+        working-directory: experiment/sdr-station
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm EMLab_RTL_Station_v2.spec
+          if (-not (Test-Path "dist/EMLab_RTL_Station_v2.exe")) { throw "EMLab_RTL_Station_v2.exe was not created." }
+          Get-Item "dist/EMLab_RTL_Station_v2.exe" | Format-List Name, Length
+
+      - name: Upload EMLab_RTL_Station_v2 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: emlab-sdr-station
+          path: experiment/sdr-station/dist/EMLab_RTL_Station_v2.exe
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [ build-xp-agent, build-sdr-station ]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built executables
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+
+      - name: Stage PDF report and compute SHA-256 checksums
+        shell: pwsh
+        run: |
+          Copy-Item "report/Final_Submission.pdf" "release_assets/Final_Submission.pdf"
+          Get-ChildItem "release_assets" -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Out-File -FilePath "release_assets/SHA256SUMS.txt" -Encoding ascii
+          Get-Content "release_assets/SHA256SUMS.txt"
+
+      - name: Determine release tag
+        id: tag
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            echo "name=${{ inputs.release_tag }}" >> $env:GITHUB_OUTPUT
+          } else {
+            $t = "${{ github.ref_name }}"
+            echo "name=$t" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: "Math 350 Release ${{ steps.tag.outputs.name }}"
+          generate_release_notes: true
+          body: |
+            ### Release Contents
+            - **`EMLabAgent.exe`** / **`EMLabAgent-win32-xp.zip`**: Standalone 32-bit Win32 workload controller built with Microsoft `v141_xp` (Subsystem 5.01, static `/MT` CRT) for Windows XP SP3 / Windows 7 target PCs.
+            - **`EMLab_RTL_Station_v2.exe`**: Standalone Windows 10/11 RTL-SDR Blog V3 baseband acquisition and visualization station built via PyInstaller.
+            - **`Final_Submission.pdf`**: Complete 106-page compiled Math 350 report (Problems 1 & 2, numerical verification, RTL-SDR validation, and Appendices A–N).
+            - **`SHA256SUMS.txt`**: SHA-256 verification checksums for all release files.
+          files: |
+            release_assets/EMLabAgent.exe
+            release_assets/EMLabAgent-win32-xp.zip
+            release_assets/EMLab_RTL_Station_v2.exe
+            release_assets/Final_Submission.pdf
+            release_assets/SHA256SUMS.txt

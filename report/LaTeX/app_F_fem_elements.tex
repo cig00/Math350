@@ -1,0 +1,548 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Finite Element Basis Functions and Local Element Matrix Derivations}
+\label{app:fem_elements}
+
+\subsection{Finite Element Approximation}
+
+Let $\mathcal{T}_h$ denote a conforming triangular
+mesh of the computational domain, including the
+metallic boundary segments.
+
+The piecewise-linear finite element space is
+
+\begin{equation}
+    S_h
+    =
+    \left\{
+        v_h\in C^0(\overline{\Omega}):
+        v_h|_T\in\mathbb{P}_1(T),
+        \ \forall T\in\mathcal{T}_h
+    \right\},
+\end{equation}
+
+with continuity and boundary traces interpreted
+on the appropriate computational mesh.
+
+The homogeneous constrained subspace is
+
+\begin{equation}
+    S_{h,0}
+    =
+    \left\{
+        v_h\in S_h:
+        v_h|_{\Gamma_D}=0
+    \right\}.
+\end{equation}
+
+Let $\phi_j$ denote the standard nodal basis
+functions satisfying
+
+\begin{equation}
+    \phi_j(P_i)=\delta_{ij}.
+\end{equation}
+
+The mesh nodes are divided into two sets:
+
+\begin{align}
+    \mathcal{N}_U
+    &=
+    \text{unknown or free nodes},
+    \\
+    \mathcal{N}_K
+    &=
+    \text{known Dirichlet nodes}.
+\end{align}
+
+The finite element approximation is
+
+\begin{equation}
+    u_h(x,y,t)
+    =
+    \sum_{j\in\mathcal{N}_U}
+        V_j(t)\phi_j(x,y)
+    +
+    \sum_{k\in\mathcal{N}_K}
+        g(P_k,t)\phi_k(x,y).
+\end{equation}
+
+Since $g=0$ on the PEC boundaries,
+
+\begin{equation}
+    u_h(x,y,t)
+    =
+    \sum_{j\in\mathcal{N}_U}
+        V_j(t)\phi_j(x,y).
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Galerkin Matrix System}
+
+Substituting the finite element expansion into the
+weak formulation and choosing
+
+\begin{equation}
+    v_h=\phi_i
+\end{equation}
+
+yields
+
+\begin{equation}
+    \sum_j M_{ij}\ddot V_j
+    +
+    \sum_j C_{ij}\dot V_j
+    +
+    \sum_j K_{ij}V_j
+    =
+    r_i(t).
+\end{equation}
+
+The global mass matrix is
+
+\begin{equation}
+    \boxed{
+    M_{ij}
+    =
+    \frac{1}{c^2}
+    \int_\Omega
+    \phi_i\phi_j\,\dd A
+    }.
+\end{equation}
+
+The stiffness matrix is
+
+\begin{equation}
+    \boxed{
+    K_{ij}
+    =
+    \int_\Omega
+    \nabla\phi_i\cdot\nabla\phi_j\,\dd A
+    }.
+\end{equation}
+
+The boundary damping matrix is
+
+\begin{equation}
+    \boxed{
+    C_{ij}
+    =
+    \frac{1}{c}
+    \int_{\Gamma_A}
+    \phi_i\phi_j\,\dd\sigma
+    }.
+\end{equation}
+
+The load vector is
+
+\begin{equation}
+    r_i(t)
+    =
+    \int_\Omega f\phi_i\,\dd A
+    +
+    \int_{\Gamma_A}s\phi_i\,\dd\sigma.
+\end{equation}
+
+The resulting semi-discrete system is
+
+\begin{equation}
+    \boxed{
+    M\ddot V(t)
+    +
+    C\dot V(t)
+    +
+    KV(t)
+    =
+    r(t)
+    }.
+    \label{app_eq:semidiscrete}
+\end{equation}
+
+For nonhomogeneous Dirichlet data, the free-node
+load vector would also include the lifting terms
+
+\begin{equation}
+    r_U(t)
+    =
+    F_U(t)
+    -
+    M_{UK}\ddot g_K(t)
+    -
+    C_{UK}\dot g_K(t)
+    -
+    K_{UK}g_K(t).
+\end{equation}
+
+All such terms vanish for homogeneous PEC data.
+
+% ---------------------------------------------------------
+
+\subsection{Reference Triangle}
+
+Consider the reference triangle
+
+\begin{equation}
+    \widehat{T}
+    =
+    \left\{
+        (\xi,\eta)\in\R^2:
+        \xi\geq0,\;
+        \eta\geq0,\;
+        \xi+\eta\leq1
+    \right\}.
+\end{equation}
+
+Its vertices are
+
+\begin{equation}
+    \widehat{P}=(0,0),
+    \qquad
+    \widehat{Q}=(1,0),
+    \qquad
+    \widehat{R}=(0,1).
+\end{equation}
+
+The reference basis functions are
+
+\begin{align}
+    \widehat{\phi}_1(\xi,\eta)
+    &=
+    1-\xi-\eta,
+    \\
+    \widehat{\phi}_2(\xi,\eta)
+    &=
+    \xi,
+    \\
+    \widehat{\phi}_3(\xi,\eta)
+    &=
+    \eta.
+\end{align}
+
+Their gradients are
+
+\begin{align}
+    \nabla\widehat{\phi}_1
+    &=
+    \begin{pmatrix}
+        -1 \\ -1
+    \end{pmatrix},
+    \\
+    \nabla\widehat{\phi}_2
+    &=
+    \begin{pmatrix}
+        1 \\ 0
+    \end{pmatrix},
+    \\
+    \nabla\widehat{\phi}_3
+    &=
+    \begin{pmatrix}
+        0 \\ 1
+    \end{pmatrix}.
+\end{align}
+
+The reference gradient matrix, with gradients
+stored as rows, is
+
+\begin{equation}
+    \widehat{G}
+    =
+    \begin{pmatrix}
+        -1&-1\\
+         1&0\\
+         0&1
+    \end{pmatrix}.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Affine Mapping to the Physical Triangle}
+
+Let the physical triangle have vertices
+
+\begin{equation}
+    P=(x_P,y_P),
+    \qquad
+    Q=(x_Q,y_Q),
+    \qquad
+    R=(x_R,y_R).
+\end{equation}
+
+The affine mapping is
+
+\begin{equation}
+    F_T(\xi,\eta)
+    =
+    \begin{pmatrix}
+        x_P \\ y_P
+    \end{pmatrix}
+    +
+    J_T
+    \begin{pmatrix}
+        \xi \\ \eta
+    \end{pmatrix},
+\end{equation}
+
+where
+
+\begin{equation}
+    J_T
+    =
+    \begin{pmatrix}
+        x_Q-x_P&x_R-x_P\\
+        y_Q-y_P&y_R-y_P
+    \end{pmatrix}.
+\end{equation}
+
+The physical triangle area is
+
+\begin{equation}
+    \boxed{
+        \abs{T}
+        =
+        \frac{1}{2}\abs{\det J_T}
+    }.
+\end{equation}
+
+For counterclockwise-oriented triangles,
+
+\begin{equation}
+    \det J_T>0.
+\end{equation}
+
+The area transformation satisfies
+
+\begin{equation}
+    \dd A
+    =
+    \abs{\det J_T}\,\dd\xi\,\dd\eta.
+\end{equation}
+
+Using the chain rule with row gradients,
+
+\begin{equation}
+    \widehat{G}=G_TJ_T.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \boxed{
+        G_T=\widehat{G}J_T^{-1}
+    }.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Element Stiffness Matrix}
+
+The element stiffness entries are
+
+\begin{equation}
+    (K_T)_{ij}
+    =
+    \int_T
+    \nabla\phi_i\cdot\nabla\phi_j\,\dd A.
+\end{equation}
+
+Because the $P_1$ basis gradients are constant
+inside each triangle,
+
+\begin{equation}
+    K_T
+    =
+    \int_T G_TG_T^T\,\dd A.
+\end{equation}
+
+Hence,
+
+\begin{equation}
+    \boxed{
+    K_T
+    =
+    \abs{T}G_TG_T^T
+    =
+    \frac{\abs{\det J_T}}{2}
+    G_TG_T^T
+    }.
+\end{equation}
+
+The factor $1/2$ originates from the area of the
+reference triangle:
+
+\begin{equation}
+    \int_{\widehat{T}}1\,\dd\xi\,\dd\eta
+    =
+    \frac{1}{2}.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Element Mass Matrix}
+
+The local mass matrix entries are
+
+\begin{equation}
+    (M_T)_{ij}
+    =
+    \frac{1}{c^2}
+    \int_T\phi_i\phi_j\,\dd A.
+\end{equation}
+
+Mapping to the reference triangle,
+
+\begin{equation}
+    (M_T)_{ij}
+    =
+    \frac{\abs{\det J_T}}{c^2}
+    \int_{\widehat{T}}
+    \widehat{\phi}_i
+    \widehat{\phi}_j
+    \,\dd\xi\,\dd\eta.
+\end{equation}
+
+The barycentric integration formula is
+
+\begin{equation}
+    \int_{\widehat{T}}
+    \widehat{\phi}_1^\alpha
+    \widehat{\phi}_2^\beta
+    \widehat{\phi}_3^\gamma
+    \,\dd\xi\,\dd\eta
+    =
+    \frac{\alpha!\beta!\gamma!}
+         {(\alpha+\beta+\gamma+2)!}
+\end{equation}
+
+for nonnegative integer exponents.
+
+For diagonal terms,
+
+\begin{equation}
+    \int_{\widehat{T}}
+    \widehat{\phi}_i^2
+    \,\dd\xi\,\dd\eta
+    =
+    \frac{2!}{4!}
+    =
+    \frac{1}{12}.
+\end{equation}
+
+For off-diagonal terms,
+
+\begin{equation}
+    \int_{\widehat{T}}
+    \widehat{\phi}_i\widehat{\phi}_j
+    \,\dd\xi\,\dd\eta
+    =
+    \frac{1!1!}{4!}
+    =
+    \frac{1}{24},
+    \qquad i\neq j.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    M_T
+    =
+    \frac{\abs{\det J_T}}{24c^2}
+    \begin{pmatrix}
+        2&1&1\\
+        1&2&1\\
+        1&1&2
+    \end{pmatrix}.
+\end{equation}
+
+Since $\abs{\det J_T}=2\abs{T}$,
+
+\begin{equation}
+    \boxed{
+    M_T
+    =
+    \frac{\abs{T}}{12c^2}
+    \begin{pmatrix}
+        2&1&1\\
+        1&2&1\\
+        1&1&2
+    \end{pmatrix}
+    }.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Boundary Damping Matrix}
+
+Let $E=[A,B]$ denote a boundary edge belonging to
+$\Gamma_A$.
+
+Its length is
+
+\begin{equation}
+    \abs{E}
+    =
+    \norm{B-A}_2.
+\end{equation}
+
+Parameterize the edge using
+
+\begin{equation}
+    F_E(s)=A+s(B-A),
+    \qquad 0\leq s\leq1.
+\end{equation}
+
+The one-dimensional basis functions are
+
+\begin{align}
+    \psi_1(s)&=1-s,\\
+    \psi_2(s)&=s.
+\end{align}
+
+The line element is
+
+\begin{equation}
+    \dd\sigma=\abs{E}\,\dd s.
+\end{equation}
+
+The damping matrix entries are
+
+\begin{equation}
+    (C_E)_{ij}
+    =
+    \frac{\abs{E}}{c}
+    \int_0^1\psi_i(s)\psi_j(s)\,\dd s.
+\end{equation}
+
+The diagonal integrals satisfy
+
+\begin{align}
+    \int_0^1(1-s)^2\,\dd s
+    &=
+    \frac{1}{3},
+    \\
+    \int_0^1s^2\,\dd s
+    &=
+    \frac{1}{3}.
+\end{align}
+
+The off-diagonal integral is
+
+\begin{equation}
+    \int_0^1s(1-s)\,\dd s
+    =
+    \frac{1}{6}.
+\end{equation}
+
+Consequently,
+
+\begin{equation}
+    \boxed{
+    C_E
+    =
+    \frac{\abs{E}}{6c}
+    \begin{pmatrix}
+        2&1\\
+        1&2
+    \end{pmatrix}
+    }.
+\end{equation}
+
+% ---------------------------------------------------------

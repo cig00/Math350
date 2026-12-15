@@ -1,0 +1,481 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Sparse Assembly, Cholesky Factorization, and Gradient Recovery Implementation}
+\label{app:assembly}
+
+\subsection{Sparse Matrix Assembly}
+
+For a mesh with $N=70149$ nodes, storing a
+single dense double-precision matrix would
+require approximately
+
+\begin{equation}
+    8N^2
+    \approx
+    39.4\times10^9
+    \ \mathrm{bytes}.
+\end{equation}
+
+This corresponds to approximately
+$39.4$ decimal gigabytes.
+
+Finite element matrices are sparse because
+basis functions interact only with neighboring
+basis functions.
+
+Sparse triplet assembly is therefore employed.
+
+\begin{lstlisting}[caption={Vectorized triangle Jacobian and gradient calculations.}]
+% Coordinates of triangle vertices are stored
+% in xP, yP, xQ, yQ, xR, yR.
+
+detJ = (xQ-xP).*(yR-yP) ...
+     - (xR-xP).*(yQ-yP);
+
+area = abs(detJ)/2;
+
+assert(all(abs(detJ) > 0), ...
+    'Degenerate triangle detected.');
+
+invJ11 = (yR-yP)./detJ;
+invJ12 = (xP-xR)./detJ;
+invJ21 = (yP-yQ)./detJ;
+invJ22 = (xQ-xP)./detJ;
+
+% Physical basis-function gradients
+g1x = -invJ11-invJ21;
+g1y = -invJ12-invJ22;
+
+g2x = invJ11;
+g2y = invJ12;
+
+g3x = invJ21;
+g3y = invJ22;
+\end{lstlisting}
+
+After evaluating the element matrices, their
+contributions are assembled using sparse
+triplet arrays.
+
+\begin{lstlisting}[caption={Sparse global assembly.}]
+K = sparse(I_k, J_k, V_k, N, N);
+
+M = sparse(I_m, J_m, V_m, N, N);
+
+C = sparse(I_c, J_c, V_c, N, N);
+\end{lstlisting}
+
+The arrays $I$, $J$, and $V$ contain the global
+row indices, column indices, and matrix
+contributions, respectively.
+
+Repeated matrix indices are automatically
+summed by MATLAB's sparse constructor.
+
+% ---------------------------------------------------------
+
+\subsection{Dirichlet Boundary Elimination}
+
+Let $U$ denote the free-node index set.
+
+The reduced matrices are
+
+\begin{align}
+    M_U&=M(U,U),\\
+    C_U&=C(U,U),\\
+    K_U&=K(U,U).
+\end{align}
+
+Because the PEC boundary values vanish,
+the constrained degrees of freedom can be
+eliminated directly.
+
+\begin{lstlisting}[caption={Elimination of homogeneous Dirichlet degrees of freedom.}]
+allNodes = (1:N)';
+
+freeNodes = setdiff(allNodes, pecNodes);
+
+M_free = M(freeNodes, freeNodes);
+
+C_free = C(freeNodes, freeNodes);
+
+K_free = K(freeNodes, freeNodes);
+\end{lstlisting}
+
+The full solution can be reconstructed by
+assigning zero to the PEC nodes.
+
+% ---------------------------------------------------------
+
+\subsection{Separable Source Optimization}
+
+Suppose
+
+\begin{equation}
+    f(x,y,t)
+    =
+    \psi(x,y)q(t).
+\end{equation}
+
+The load vector becomes
+
+\begin{equation}
+    r_i(t)
+    =
+    q(t)
+    \int_\Omega
+    \psi(x,y)\phi_i(x,y)\,\dd A
+\end{equation}
+
+when $s=0$.
+
+Define the spatial source vector
+
+\begin{equation}
+    (b_0)_i
+    =
+    \int_\Omega
+    \psi(x,y)\phi_i(x,y)\,\dd A.
+\end{equation}
+
+Then
+
+\begin{equation}
+    \boxed{
+        r(t)=q(t)b_0
+    }.
+\end{equation}
+
+The spatial vector is assembled once before
+the time loop.
+
+At each time step, the forcing vector is
+obtained through scalar multiplication.
+
+% ---------------------------------------------------------
+
+\subsection{Sparse Cholesky Factorization}
+
+The effective matrix is
+
+\begin{equation}
+    \Keff
+    =
+    \frac{4}{\dt^2}M_U
+    +
+    \frac{2}{\dt}C_U
+    +
+    K_U.
+\end{equation}
+
+For a fixed mesh, material parameters, and
+time-step size, this matrix is constant.
+
+Because $\Keff$ is SPD, it admits a
+Cholesky factorization:
+
+\begin{equation}
+    \Keff=R^TR.
+\end{equation}
+
+To reduce fill-in, an Approximate Minimum
+Degree permutation is computed.
+
+Let $p$ denote the permutation vector.
+
+The reordered factorization is
+
+\begin{equation}
+    \Keff(p,p)
+    =
+    R^TR.
+\end{equation}
+
+In MATLAB,
+
+\begin{lstlisting}[caption={Precomputation of the effective matrix factorization.}]
+K_eff = (4/tau^2)*M_free ...
+      + (2/tau)*C_free ...
+      + K_free;
+
+p = amd(K_eff);
+
+R = chol(K_eff(p,p));
+\end{lstlisting}
+
+For every right-hand side $b$, the solution
+is obtained using two triangular solves:
+
+\begin{align}
+    R^Ty&=b(p),\\
+    Rz&=y.
+\end{align}
+
+The solution is then returned to the
+original ordering.
+
+\begin{lstlisting}[caption={Solution using the precomputed Cholesky factor.}]
+V_new = zeros(length(b),1);
+
+V_new(p) = R \ (R' \ b(p));
+\end{lstlisting}
+
+The factorization is computed once rather
+than repeated at every time step.
+
+The computational cost of each triangular
+solve is related to the number of nonzero
+entries in the Cholesky factor.
+
+It is not necessarily $O(N)$ because sparse
+factorization can introduce additional
+nonzero entries through fill-in.
+
+The exact complexity depends on the mesh
+connectivity and the ordering strategy.
+
+% ---------------------------------------------------------
+
+\subsection{Newmark Time Integration Implementation}
+
+The following listing illustrates the corrected
+core Newmark time integration algorithm.
+
+It assumes that the reduced matrices and the
+spatial load vector have already been assembled.
+
+\begin{lstlisting}[caption={Newmark average acceleration time integration.}]
+% Inputs:
+% M_free, C_free, K_free
+% b0: spatial load vector
+% q_func: temporal source function
+% tau: time-step size
+% num_steps: total number of time steps
+
+beta  = 1/4;
+gamma = 1/2;
+
+N1 = size(M_free,1);
+
+% Initial electric field and time derivative
+V    = zeros(N1,1);
+Vdot = zeros(N1,1);
+
+% Consistent initial acceleration
+r0 = b0*q_func(0);
+
+Vddot = M_free \ ...
+    (r0-C_free*Vdot-K_free*V);
+
+% Effective system
+K_eff = (4/tau^2)*M_free ...
+      + (2/tau)*C_free ...
+      + K_free;
+
+% Fill-reducing ordering
+p = amd(K_eff);
+
+% Cholesky factorization
+R = chol(K_eff(p,p));
+
+% Time integration
+for n = 1:num_steps
+
+    t_next = n*tau;
+
+    % Newmark predictors
+    V_pred = V + tau*Vdot ...
+        + 0.25*tau^2*Vddot;
+
+    Vdot_pred = Vdot ...
+        + 0.5*tau*Vddot;
+
+    % Source vector
+    r_next = b0*q_func(t_next);
+
+    % Effective right-hand side
+    rhs = r_next ...
+        + M_free*(4/tau^2*V_pred) ...
+        + C_free*(2/tau*V_pred ...
+        - Vdot_pred);
+
+    % Solve using Cholesky factors
+    V_new = zeros(N1,1);
+
+    V_new(p) = R \ (R' \ rhs(p));
+
+    % Correct acceleration
+    Vddot_new = (4/tau^2) ...
+        *(V_new-V_pred);
+
+    % Correct velocity
+    Vdot_new = Vdot_pred ...
+        + (tau/2)*Vddot_new;
+
+    % Update state
+    V = V_new;
+    Vdot = Vdot_new;
+    Vddot = Vddot_new;
+
+end
+\end{lstlisting}
+
+% ---------------------------------------------------------
+
+\subsection{Nodal Gradient Recovery}
+
+The gradient of a continuous piecewise-linear
+finite element function is piecewise constant:
+
+\begin{equation}
+    \nabla u_h|_T
+    =
+    \sum_{j=1}^{3}
+    U_j\nabla\phi_j.
+\end{equation}
+
+Although $u_h$ is continuous, its gradient is
+generally discontinuous across element boundaries.
+
+This is a mathematical property of the
+$P_1$ finite element approximation.
+
+For magnetic loop-probe post-processing,
+these gradient jumps may produce undesirable
+variations when evaluating the field at
+successive probe locations.
+
+An area-weighted nodal gradient recovery
+operator may therefore be introduced.
+
+At node $i$, define
+
+\begin{equation}
+    \boxed{
+    (D_xU)_i
+    =
+    \frac{
+        \displaystyle
+        \sum_{T\ni i}
+        \abs{T}
+        \left.
+        \frac{\partial u_h}{\partial x}
+        \right|_T
+    }{
+        \displaystyle
+        \sum_{T\ni i}\abs{T}
+    }
+    }.
+\end{equation}
+
+Similarly,
+
+\begin{equation}
+    \boxed{
+    (D_yU)_i
+    =
+    \frac{
+        \displaystyle
+        \sum_{T\ni i}
+        \abs{T}
+        \left.
+        \frac{\partial u_h}{\partial y}
+        \right|_T
+    }{
+        \displaystyle
+        \sum_{T\ni i}\abs{T}
+    }
+    }.
+\end{equation}
+
+This construction corresponds to an area-weighted
+lumped $L^2$ projection of the element gradients
+onto a continuous nodal representation.
+
+The recovered gradients are
+
+\begin{align}
+    g_x&=D_xU,\\
+    g_y&=D_yU.
+\end{align}
+
+The recovery operator provides a smoother
+post-processed field.
+
+However, smoothing does not guarantee improved
+pointwise accuracy at every location.
+
+In particular, recovery across opposite faces
+of a PEC slit or across a genuine field
+singularity may be inappropriate.
+
+Near metallic edges, the recovery procedure
+must respect the underlying geometry.
+
+% ---------------------------------------------------------
+
+\subsection{Observation and Memory Management}
+
+Storing the full field at every time step may
+require substantial memory.
+
+For example, storing one double-precision
+field vector of length $70149$ for
+$2576$ time steps requires approximately
+
+\begin{equation}
+    8(70149)(2576)
+    \approx
+    1.45\times10^9
+    \ \mathrm{bytes}.
+\end{equation}
+
+This excludes additional velocity,
+acceleration, and matrix storage.
+
+The implementation therefore retains only
+the active state vectors
+
+\begin{equation}
+    V,\qquad
+    \dot V,\qquad
+    \ddot V.
+\end{equation}
+
+Full spatial snapshots are stored at
+
+\begin{equation}
+    t_j
+    =
+    \left\{
+        \frac{T}{4},
+        \frac{T}{2},
+        \frac{3T}{4},
+        T
+    \right\}.
+\end{equation}
+
+A sparse observation matrix $\mathrm{Obs}$
+evaluates the electric field at selected
+probe coordinates:
+
+\begin{equation}
+    U_{\mathrm{probe}}(t)
+    =
+    \mathrm{Obs}\,U(t).
+\end{equation}
+
+For the gradient-based magnetic probe
+response,
+
+\begin{equation}
+    G_{\mathrm{probe},x}(t)
+    =
+    \mathrm{Obs}\,D_xU(t).
+\end{equation}
+
+This avoids storing the complete spatial
+solution at every time step.
+
+% =========================================================
+% SECTION 6
+% =========================================================

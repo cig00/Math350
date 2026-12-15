@@ -1,0 +1,46 @@
+# Credentials and secrets
+token.txt
+*.token
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Compiled binaries and build artifacts (published via GitHub Releases CI/CD)
+*.exe
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Broker runtime state
+*.db
+*.db-journal
+EMLab_Captures/
+experiments/
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# MATLAB & OS
+*.asv
+.DS_Store
+Thumbs.db

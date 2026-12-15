@@ -1,0 +1,240 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Maxwell's Equations and $\mathrm{TM}_z$ Scalar Wave Derivation}
+\label{app:maxwell}
+
+\subsection{Derivation from Maxwell's Equations}
+
+Consider a homogeneous, isotropic, non-conducting,
+lossless medium characterized by the vacuum permittivity
+$\varepsilon_0$ and permeability $\mu_0$.
+
+Maxwell's equations are
+
+\begin{align}
+    \nabla\times\mathbf{E}
+    &=
+    -\frac{\partial\mathbf{B}}{\partial t},
+    \label{app_eq:faraday}
+    \\
+    \nabla\times\mathbf{H}
+    &=
+    \mathbf{J}
+    +
+    \frac{\partial\mathbf{D}}{\partial t},
+    \label{app_eq:ampere}
+    \\
+    \nabla\cdot\mathbf{D}
+    &=
+    \rho,
+    \\
+    \nabla\cdot\mathbf{B}
+    &=
+    0.
+\end{align}
+
+The constitutive relations are
+
+\begin{align}
+    \mathbf{D}
+    &=
+    \varepsilon_0\mathbf{E},
+    \\
+    \mathbf{B}
+    &=
+    \mu_0\mathbf{H}.
+\end{align}
+
+We assume translational invariance in the $z$ direction:
+
+\begin{equation}
+    \frac{\partial}{\partial z}=0.
+\end{equation}
+
+We also assume that the impressed current density
+is oriented in the $z$ direction:
+
+\begin{equation}
+    \mathbf{J}(x,y,t)
+    =
+    \begin{pmatrix}
+        0\\
+        0\\
+        J_z(x,y,t)
+    \end{pmatrix}.
+\end{equation}
+
+Under these assumptions, Maxwell's equations admit
+a decoupled transverse magnetic polarization,
+denoted by $\mathrm{TM}_z$.
+
+The electric field becomes
+
+\begin{equation}
+    \mathbf{E}(x,y,t)
+    =
+    \begin{pmatrix}
+        0\\
+        0\\
+        E_z(x,y,t)
+    \end{pmatrix},
+\end{equation}
+
+while the magnetic field is
+
+\begin{equation}
+    \mathbf{H}(x,y,t)
+    =
+    \begin{pmatrix}
+        H_x(x,y,t)\\
+        H_y(x,y,t)\\
+        0
+    \end{pmatrix}.
+\end{equation}
+
+Expanding Faraday's law gives
+
+\begin{equation}
+    \nabla\times\mathbf{E}
+    =
+    \begin{pmatrix}
+        \partial_y E_z\\
+        -\partial_x E_z\\
+        0
+    \end{pmatrix}.
+\end{equation}
+
+Therefore,
+
+\begin{align}
+    \frac{\partial B_x}{\partial t}
+    &=
+    -\frac{\partial E_z}{\partial y},
+    \label{app_eq:bx}
+    \\
+    \frac{\partial B_y}{\partial t}
+    &=
+    \frac{\partial E_z}{\partial x}.
+    \label{app_eq:by}
+\end{align}
+
+Since $\mathbf{B}=\mu_0\mathbf{H}$, we obtain
+
+\begin{align}
+    \frac{\partial H_x}{\partial t}
+    &=
+    -\frac{1}{\mu_0}
+    \frac{\partial E_z}{\partial y},
+    \\
+    \frac{\partial H_y}{\partial t}
+    &=
+    \frac{1}{\mu_0}
+    \frac{\partial E_z}{\partial x}.
+\end{align}
+
+The $z$ component of the Amp\`ere--Maxwell law is
+
+\begin{equation}
+    \frac{\partial H_y}{\partial x}
+    -
+    \frac{\partial H_x}{\partial y}
+    =
+    J_z
+    +
+    \varepsilon_0
+    \frac{\partial E_z}{\partial t}.
+\end{equation}
+
+Differentiating with respect to time yields
+
+\begin{equation}
+    \frac{\partial}{\partial x}
+    \left(
+        \frac{\partial H_y}{\partial t}
+    \right)
+    -
+    \frac{\partial}{\partial y}
+    \left(
+        \frac{\partial H_x}{\partial t}
+    \right)
+    =
+    \frac{\partial J_z}{\partial t}
+    +
+    \varepsilon_0
+    \frac{\partial^2 E_z}{\partial t^2}.
+\end{equation}
+
+Substituting the magnetic field expressions,
+
+\begin{equation}
+    \frac{1}{\mu_0}
+    \frac{\partial^2 E_z}{\partial x^2}
+    +
+    \frac{1}{\mu_0}
+    \frac{\partial^2 E_z}{\partial y^2}
+    =
+    \frac{\partial J_z}{\partial t}
+    +
+    \varepsilon_0
+    \frac{\partial^2 E_z}{\partial t^2}.
+\end{equation}
+
+Multiplying by $\mu_0$ and rearranging,
+
+\begin{equation}
+    \mu_0\varepsilon_0
+    \frac{\partial^2 E_z}{\partial t^2}
+    -
+    \Delta E_z
+    =
+    -\mu_0
+    \frac{\partial J_z}{\partial t}.
+\end{equation}
+
+Using
+
+\begin{equation}
+    \mu_0\varepsilon_0
+    =
+    \frac{1}{c^2},
+\end{equation}
+
+we obtain
+
+\begin{equation}
+    \boxed{
+    \frac{1}{c^2}
+    \frac{\partial^2 E_z}{\partial t^2}
+    -
+    \Delta E_z
+    =
+    -\mu_0
+    \frac{\partial J_z}{\partial t}
+    }.
+\end{equation}
+
+Defining
+
+\begin{align}
+    u(x,y,t)
+    &=
+    E_z(x,y,t),
+    \\
+    f(x,y,t)
+    &=
+    -\mu_0
+    \frac{\partial J_z}{\partial t},
+\end{align}
+
+recovers Equation~\eqref{eq:wave_pde}.
+
+\begin{remark}
+The variable $u$ represents the electric field component
+$E_z$, measured in volts per meter.
+
+It does not represent the electric displacement field
+$D_z$, which instead satisfies
+$D_z=\varepsilon_0 E_z$ and is measured in coulombs per
+square meter.
+\end{remark}
+
+% ---------------------------------------------------------

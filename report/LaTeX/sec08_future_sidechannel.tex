@@ -1,0 +1,37 @@
+% =========================================================================
+% SECTION 8: FUTURE RESEARCH — ELECTROMAGNETIC SIDE-CHANNEL ANALYSIS
+% =========================================================================
+\section{Future Research Perspective: Electromagnetic Side-Channel Analysis}
+\label{sec:future_sidechannel}
+
+\subsection{Established Scientific Literature}
+\label{subsec:sca_lit}
+
+Unintended electromagnetic (EM) emanations from digital computing hardware have been studied across two closely related disciplines: \emph{compromising emanations} (often referred to as TEMPEST) and \emph{cryptographic electromagnetic side-channel analysis} (EMA). In a landmark open publication, van~Eck~\cite{vaneck1985electromagnetic} demonstrated that unshielded video display units radiate intelligible electromagnetic signals at a distance, establishing the physical reality of eavesdropping via unintended RF leakage; Kuhn~\cite{kuhn2013compromising} later extended rigorous compromising-emanation analysis to modern flat-panel LCD displays.
+
+In the cryptographic side-channel domain, Quisquater and Samyde~\cite{quisquater2001ema} formally introduced Simple and Differential Electromagnetic Analysis (SEMA/DEMA) for smart cards, while Gandolfi et~al.~\cite{gandolfi2001electromagnetic} presented concrete experimental magnetic-probe attacks recovering secret keys from integrated circuits. Agrawal et~al.~\cite{agrawal2002em} systematically categorized direct emanations (arising directly from switching current paths) and modulated emanations (where computational activity amplitude- or angle-modulates existing system clock harmonics or carrier signals)---a taxonomy that directly parallels the $0.5\text{ Hz}$ workload-modulated RF envelopes observed around $66, 750,$ and $880\text{ MHz}$ in the present laboratory study.
+
+Subsequent research moved from smart cards to full personal computers and wireless systems. Callan et~al.~\cite{callan2014practical} developed a practical signal-to-noise methodology for quantifying instruction-level electromagnetic side-channel availability on general-purpose processors. Genkin et~al.~\cite{genkin2015stealing} demonstrated that low-cost radio receivers can extract cryptographic keys from laptops executing windowed exponentiation (RSA/ElGamal) by exploiting load-dependent spectral modulation across near-field bands. Camurati et~al.~\cite{camurati2018screaming} showed that mixed-signal systems-on-chip can couple digital switching leakage onto onboard RF transceivers (``screaming channels''), extending reception distances well beyond classical near-field bounds.
+
+On the computational electromagnetics and shielding side, Robinson et~al.~\cite{robinson1998shielding} established analytical transmission-line models for the shielding effectiveness of metallic enclosures with rectangular apertures, highlighting cavity resonance degradation above cutoff. More recently, Wada et~al.~\cite{wada2021pdn} investigated EM information leakage from printed circuit board power delivery networks (PDNs), Wang et~al.~\cite{wang2021physical} evaluated layout-level H-field shielding countermeasures, and Ma et~al.~\cite{ma2023emsim} introduced the \texttt{EMSim} layout-level emanation simulation framework for pre-silicon side-channel verification.
+
+\subsection{Coupling Finite Element Modeling with Physical Measurements}
+\label{subsec:fem_sca_synergy}
+
+Most existing side-channel simulation frameworks focus on the \emph{microscopic} integrated-circuit or PCB level~\cite{wada2021pdn,ma2023emsim}, whereas classical enclosure-shielding studies~\cite{robinson1998shielding} evaluate steady-state plane-wave shielding effectiveness rather than transient internal processor emissions. Combining time-domain finite element modeling (FEM) of slotted metallic enclosures with controlled SDR measurements offers several promising, scientifically grounded research directions:
+\begin{enumerate}[leftmargin=*, label=(\roman*)]
+    \item \textbf{Spatial Leakage Localization and Probe Placement:} Full-wave 3D FEM models of realistic enclosures can predict aperture-tip field enhancements, cavity standing-wave hot spots, and optimal antenna polarization before physical lab probing begins.
+    \item \textbf{Frequency-Dependent Propagation Characterization:} As demonstrated in both our MATLAB simulations and physical measurements, sub-cutoff VHF leakage behaves qualitatively differently from near/above-cutoff UHF radiation. Coupled FEM--experimental protocols can map enclosure transmission transfer functions across operational clock harmonics.
+    \item \textbf{Countermeasure and Shielding Evaluation:} The variational framework naturally accommodates finite-conductivity impedance boundaries (Leontovich surface impedance), conductive gaskets, honeycomb waveguide-beyond-cutoff vents, and absorbing foam liners, allowing rapid comparative design of defensive hardware shielding prior to prototyping.
+    \item \textbf{Authorized Cryptographic Benchmarking:} In strictly authorized laboratory settings, replacing synthetic square-wave workloads with instrumented open-source cryptographic routines (e.g., constant-time versus non-constant-time modular exponentiation or AES table lookups) would allow direct evaluation of how enclosure attenuation impacts quantitative leakage metrics such as Welch's $t$-test (TVLA) or signal-to-noise ratio versus distance.
+\end{enumerate}
+
+\subsection{Scope of Current Findings and Responsible Boundaries}
+\label{subsec:sca_disclaimer}
+
+It is essential to state clearly what the present study establishes and what it does \textbf{not} establish:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{What is established:} Controlled macroscopic CPU activity on a standard desktop computer produces measurable, frequency-dependent, workload-sensitive RF envelope modulations outside a metallic chassis that can be reliably separated from ambient interference using fixed-gain SDR acquisition and coherent $0.5\text{ Hz}$ lock-in demodulation. Furthermore, four distinct computational kernels (\texttt{mixed}, \texttt{int\_alu}, \texttt{mem\_stream}, \texttt{fp\_math}) exhibit reproducible differences in emission amplitude and VHF/UHF spectral balance.
+    \item \textbf{What is NOT established:} Observing macroscopic workload-dependent electromagnetic emissions does \textbf{not} demonstrate cryptographic key recovery, algorithmic compromise, or a successful side-channel attack against AES, RSA, or any other cipher. Cryptographic key extraction requires orders-of-magnitude finer temporal alignment (microsecond-to-nanosecond operation correlation), dedicated low-noise near-field probes, statistical distinguishers over thousands of traces, and targeted cryptographic vulnerability analysis---all of which lie strictly outside the scope of this numerical PDE project.
+    \item \textbf{Novelty Assessment:} Neither FEM modeling of slotted cavities nor RTL-SDR detection of PC emissions is individually novel~\cite{robinson1998shielding,genkin2015stealing,ma2023emsim}. A potentially meaningful future research contribution would require extending the present 2D $\mathrm{TM}_z$ model to full 3D vector Maxwell FEM with realistic cable/PDN coupling and calibrated near-field probes, quantitatively linking macroscopic chassis geometry to standardized side-channel leakage thresholds.
+\end{itemize}

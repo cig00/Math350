@@ -1,0 +1,101 @@
+{
+  "gain_db": 36.4,
+  "results": [
+    {
+      "actual_dur_s": 27.3615703,
+      "amp_05hz_db": 0.9067787281392714,
+      "snr_db": 17.69820584501973,
+      "amp_05hz_lin": 1.8711021599178323e-06,
+      "snr_lin": 17.256524714263932,
+      "noise_floor_dbfs": -51.14654350280762,
+      "clip_max_pct": 0.0,
+      "center_mhz": 66.0,
+      "kernel": "mixed",
+      "capture_id": "kernel_66MHz_mixed"
+    },
+    {
+      "actual_dur_s": 27.3205699,
+      "amp_05hz_db": 0.7301713794443351,
+      "snr_db": 19.20942977057096,
+      "amp_05hz_lin": 1.4794967029680611e-06,
+      "snr_lin": 18.639579567241217,
+      "noise_floor_dbfs": -51.16654014587402,
+      "clip_max_pct": 0.0,
+      "center_mhz": 66.0,
+      "kernel": "int_alu",
+      "capture_id": "kernel_66MHz_int_alu"
+    },
+    {
+      "actual_dur_s": 27.2872014,
+      "amp_05hz_db": 0.28898034961822755,
+      "snr_db": 13.98365217627659,
+      "amp_05hz_lin": 5.257373999450402e-07,
+      "snr_lin": 14.1933209541882,
+      "noise_floor_dbfs": -51.214887619018555,
+      "clip_max_pct": 0.0,
+      "center_mhz": 66.0,
+      "kernel": "fp_math",
+      "capture_id": "kernel_66MHz_fp_math"
+    },
+    {
+      "actual_dur_s": 27.6341825,
+      "amp_05hz_db": 0.623748326880559,
+      "snr_db": 22.087004431357503,
+      "amp_05hz_lin": 1.2250027586253455e-06,
+      "snr_lin": 21.071985949915813,
+      "noise_floor_dbfs": -51.16667556762695,
+      "clip_max_pct": 0.0,
+      "center_mhz": 66.0,
+      "kernel": "mem_stream",
+      "capture_id": "kernel_66MHz_mem_stream"
+    },
+    {
+      "actual_dur_s": 26.9433453,
+      "amp_05hz_db": 0.27636718442844255,
+      "snr_db": 17.972822105287772,
+      "amp_05hz_lin": 3.649041414418056e-08,
+      "snr_lin": 17.781897600172794,
+      "noise_floor_dbfs": -62.68814468383789,
+      "clip_max_pct": 0.0,
+      "center_mhz": 750.0,
+      "kernel": "mixed",
+      "capture_id": "kernel_750MHz_mixed"
+    },
+    {
+      "actual_dur_s": 27.5087035,
+      "amp_05hz_db": 0.147671809765177,
+      "snr_db": 12.979989169549796,
+      "amp_05hz_lin": 1.906560875427364e-08,
+      "snr_lin": 11.693331812125836,
+      "noise_floor_dbfs": -62.70268440246582,
+      "clip_max_pct": 0.0,
+      "center_mhz": 750.0,
+      "kernel": "int_alu",
+      "capture_id": "kernel_750MHz_int_alu"
+    },
+    {
+      "actual_dur_s": 27.2293243,
+      "amp_05hz_db": 0.007695095576411707,
+      "snr_db": 1.5451707248852435,
+      "amp_05hz_lin": 8.591450035770974e-10,
+      "snr_lin": 1.1821873392261473,
+      "noise_floor_dbfs": -62.771209716796875,
+      "clip_max_pct": 0.0,
+      "center_mhz": 750.0,
+      "kernel": "fp_math",
+      "capture_id": "kernel_750MHz_fp_math"
+    },
+    {
+      "actual_dur_s": 27.2217186,
+      "amp_05hz_db": 0.16513144940994648,
+      "snr_db": 12.361576091039433,
+      "amp_05hz_lin": 2.1234512601412187e-08,
+      "snr_lin": 12.813474989228512,
+      "noise_floor_dbfs": -62.738861083984375,
+      "clip_max_pct": 0.0,
+      "center_mhz": 750.0,
+      "kernel": "mem_stream",
+      "capture_id": "kernel_750MHz_mem_stream"
+    }
+  ]
+}

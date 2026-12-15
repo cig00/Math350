@@ -1,0 +1,161 @@
+% =========================================================================
+% SECTION 7 & 8: NUMERICAL VS. EXPERIMENTAL COMPARISON & DISCUSSION
+% =========================================================================
+\section{Numerical Versus Experimental Comparison}
+\label{sec:comparison}
+
+\subsection{Observable Alignment and Normalization Choice}
+\label{subsec:obs_alignment}
+
+A physically defensible comparison requires aligning the measured receiver observable with the corresponding field quantity in the $\mathrm{TM}_z$ finite element model. Because the physical RTL-SDR receiver is fed by a vertically oriented telescopic \emph{electric dipole} rather than an electrically small magnetic loop (Figure~\ref{fig:setup_photo}), its induced voltage is primarily sensitive to the vertical electric field $E_z(r, t)$ rather than to the horizontal magnetic flux derivative $\partial_t B_y = \partial_x E_z$. Because the RTL-SDR Blog~V3 provides uncalibrated 8-bit baseband counts rather than NIST-traceable $\mathrm{V/m}$ or Tesla readings, the quantity $A_{\mathrm{exp}}(r) = \sqrt{\Delta P_{0.5}(r)}$ is strictly a \emph{relative field-amplitude proxy} under the assumptions of stationary CPU source modulation depth, linear passive antenna response at fixed orientation and frequency, and receiver linearity---not a direct calibrated measurement of $E_z$. We therefore compare dimensionless normalized ratios:
+\begin{equation}
+    R_{\mathrm{exp}}(r; r_0)
+    = \frac{\bar{A}_{\mathrm{exp}}(r)}{\bar{A}_{\mathrm{exp}}(r_0)},
+    \qquad
+    A_{\mathrm{FEM}, E_z}(r; r_0)
+    = \frac{A_{E_z}(r)}{A_{E_z}(r_0)},
+    \qquad
+    A_{\mathrm{FEM}, \mathrm{loop}}(r; r_0)
+    = \frac{A_{\mathcal{E}}(r)}{A_{\mathcal{E}}(r_0)},
+    \label{eq:norm_observables}
+\end{equation}
+using consistent amplitude decibel conversions $\Delta_{\mathrm{dB}}(r) = 20\log_{10} A(r; r_0)$ throughout.
+
+Following the pre-specified measurement protocol, the primary reference position is $r_0 = 1\text{ cm}$. Because normalization forces zero residual at $r = r_0$ by definition (and introduces shared-reference correlation across all $r \neq r_0$), Table~\ref{tab:comparison_metrics} reports quantitative metrics \emph{both} across all $6$ positions and strictly over the $5$ non-reference positions ($r \in \{2, 5, 10, 20, 30\}\text{ cm}$). In addition, motivated by the observed $+1.19$ to $+1.76\text{ dB}$ rise between $1\text{ cm}$ and $2\text{ cm}$ across all three frequencies, we include a \emph{supplementary post-experiment diagnostic} re-referencing the same measurements to $r_0 = 2\text{ cm}$ (both all $5$ positions and the $4$ non-reference positions $r \in \{5, 10, 20, 30\}\text{ cm}$, with no fitted free parameters). Because $r_0 = 2\text{ cm}$ was chosen after inspecting the data, this diagnostic assesses sensitivity to the $1\text{ cm}$ point rather than providing independent confirmation of near-wall antenna detuning.
+
+\subsection{Overlay Plots and Quantitative Agreement Metrics}
+\label{subsec:overlay_metrics}
+
+Figures~\ref{fig:exp_linear} and~\ref{fig:exp_db_ci} overlay the RTL-SDR spatial attenuation proxy (mean $\pm 95\%$ two-sample Welch--Satterthwaite ratio confidence intervals propagating both measurement and reference repeatability uncertainty) against the Level-3 ($h = 3\text{ mm}$, $N = 70{,}149$) MATLAB FEM predictions for both the electric-field observable $\abs{E_z}$ and the magnetic-loop observable $\abs{\partial_t B_y}$ at $66, 750,$ and $880\text{ MHz}$. Measurement-minus-simulation residuals $\Delta_{\mathrm{exp,dB}}(r) - \Delta_{\mathrm{FEM},E_z,\mathrm{dB}}(r)$ and normalized amplitude relative discrepancies $(R_{\mathrm{exp}} - A_{\mathrm{FEM},E_z})/A_{\mathrm{FEM},E_z}$ are plotted in Figure~\ref{fig:exp_residuals}, while multi-frequency attenuation curves and log--log power-law scaling appear in Figure~\ref{fig:exp_multifreq_loglog}. Table~\ref{tab:comparison_metrics} consolidates all primary and non-reference discrepancy statistics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../Figures/exp/exp_04_attenuation_linear.png}
+\caption{Linear-scale comparison of normalized RTL-SDR relative field-amplitude proxy (mean $\pm 95\%$ two-sample ratio CI for $r \neq r_0$) against Level-3 MATLAB FEM $\abs{E_z}$ (solid) and magnetic-loop $\abs{\partial_t B_y}$ (dashed) predictions across $r \in \{1, 2, 5, 10, 20, 30\}\text{ cm}$ at $66, 750,$ and $880\text{ MHz}$, referenced to $r_0 = 1\text{ cm}$.}
+\label{fig:exp_linear}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../Figures/exp/exp_05_attenuation_db_ci.png}
+\caption{Decibel-scale comparison ($20\log_{10} A(r)/A(r_0)$) of RTL-SDR measurements ($\pm 95\%$ propagated two-sample ratio CI for $r \neq r_0$) versus Level-3 MATLAB FEM $\abs{E_z}$ and magnetic-loop predictions at $66, 750,$ and $880\text{ MHz}$.}
+\label{fig:exp_db_ci}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../Figures/exp/exp_06_residuals_and_reldiff.png}
+\caption{Left: Measurement-minus-simulation decibel residuals $\Delta_{\mathrm{exp,dB}}(r) - \Delta_{\mathrm{FEM},E_z,\mathrm{dB}}(r)$ versus distance. Right: Relative normalized amplitude discrepancy $(R_{\mathrm{exp}} - A_{\mathrm{FEM},E_z})/A_{\mathrm{FEM},E_z}$ versus distance.}
+\label{fig:exp_residuals}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../Figures/exp/exp_07_multifreq_and_loglog.png}
+\caption{Left: Multi-frequency overlay of experimental and FEM $\abs{E_z}$ spatial attenuation across $66, 750,$ and $880\text{ MHz}$ (propagated $95\%$ ratio CIs). Right: Log--log scaling comparing empirical power-law fits ($A \propto r^{-\alpha}$) against theoretical 2D cylindrical spreading ($r^{-0.5}$) and 3D far-field spherical spreading ($r^{-1.0}$).}
+\label{fig:exp_multifreq_loglog}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Quantitative comparison between physical RTL-SDR spatial measurements and Level-3 MATLAB FEM predictions ($h = 3\text{ mm}$). For each reference ($r_0 = 1\text{ cm}$ primary protocol; $r_0 = 2\text{ cm}$ supplementary post-experiment diagnostic), metrics are reported both over all positions and excluding the normalization point $r_0$ (where agreement is imposed by definition).}
+\label{tab:comparison_metrics}
+\scriptsize\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Frequency \& Subset & FEM Obs. & MAE & RMSE & Bias & Pearson $r$ & Spearman $\rho$ & Slope $\alpha$ ($R^2$) \\
+ & & (dB) & (dB) & (dB) & (dB) & (rank) & / FEM $\alpha_{E_z}$ \\
+\midrule
+$66\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)        & $\abs{E_z}$            & $8.55$  & $10.36$ & $+8.55$  & $+0.521$ & $+0.486$ & $-0.068$ ($0.24$) \\
+$66\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{E_z}$         & $10.27$ & $11.35$ & $+10.27$ & $+0.582$ & $+0.500$ & FEM: $-0.615$ \\
+$66\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)        & $\abs{\partial_t B_y}$ & $17.72$ & $22.62$ & $+17.72$ & $+0.509$ & $+0.486$ & --- \\
+$66\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{\partial_t B_y}$ & $21.26$ & $24.78$ & $+21.26$ & $+0.543$ & $+0.500$ & --- \\
+$66\text{ MHz}$, diag.\ $r_0 = 2\text{ cm}$ (all $5$ / excl.\ $4$) & $\abs{E_z}$ & $6.65$/$8.31$ & $8.23$/$9.20$ & $+6.65$/$+8.31$ & $+0.58$/$+0.22$ & $+0.50$/$0.00$ & --- \\
+\midrule
+$750\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)       & $\abs{E_z}$            & $5.48$  & $7.82$  & $+4.83$  & $+0.018$ & $-0.086$ & $-0.031$ ($0.01$) \\
+$750\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{E_z}$        & $6.58$  & $8.56$  & $+5.80$  & $-0.156$ & $-0.300$ & FEM: $-0.475$ \\
+$750\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)       & $\abs{\partial_t B_y}$ & $5.88$  & $8.39$  & $+5.88$  & $+0.139$ & $-0.086$ & --- \\
+$750\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{\partial_t B_y}$ & $7.06$ & $9.19$  & $+7.06$  & $-0.019$ & $-0.300$ & --- \\
+$750\text{ MHz}$, diag.\ $r_0 = 2\text{ cm}$ (all $5$ / excl.\ $4$) & $\abs{E_z}$ & $4.94$/$6.17$ & $7.00$/$7.83$ & $+3.06$/$+3.83$ & $-0.16$/$-0.81$ & $-0.30$/$-0.80$ & --- \\
+\midrule
+$880\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)       & $\abs{E_z}$            & $4.42$  & $5.24$  & $+4.42$  & $+0.861$ & $+0.886$ & $-0.229$ ($0.69$) \\
+$880\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{E_z}$        & $5.30$  & $5.74$  & $+5.30$  & $+0.878$ & $+0.900$ & FEM: $-0.463$ \\
+$880\text{ MHz}$, $r_0 = 1\text{ cm}$ (all $6$)       & $\abs{\partial_t B_y}$ & $5.11$  & $5.95$  & $+5.11$  & $+0.836$ & $+0.886$ & --- \\
+$880\text{ MHz}$, $r_0 = 1\text{ cm}$ (excl.\ $r_0$, $5$) & $\abs{\partial_t B_y}$ & $6.13$ & $6.52$  & $+6.13$  & $+0.864$ & $+0.900$ & --- \\
+$880\text{ MHz}$, diag.\ $r_0 = 2\text{ cm}$ (all $5$ / excl.\ $4$) & $\abs{E_z}$ & $2.02$/$2.53$ & $2.98$/$3.33$ & $+2.02$/$+2.53$ & $+0.88$/$+0.74$ & $+0.90$/$+0.80$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Regime-by-Regime Scientific Interpretation}
+\label{subsec:regime_interp}
+
+The measurements reveal a clear stratification across the three electromagnetic regimes, showing both where the idealized 2D aperture model tracks the dominant spatial decay trend and where unmodeled 3D laboratory mechanisms lead to substantial departures:
+
+\begin{enumerate}[leftmargin=*, label=\arabic*.]
+    \item \textbf{Propagating Above-Cutoff Regime ($880\text{ MHz}$, $\lambda = 34.1\text{ cm}$, above ideal closed-cavity $f_{11} = 820.7\text{ MHz}$):}
+    This is the regime in which the 2D radiating aperture model is physically most applicable, and it exhibits the strongest correlation with Level-3 MATLAB FEM $\abs{E_z}$: Pearson $r = 0.861$ and Spearman $\rho = 0.886$ across all six positions ($\mathrm{MAE} = 4.42\text{ dB}$, $\mathrm{RMSE} = 5.24\text{ dB}$), and $r = 0.878$, $\rho = 0.900$, $\mathrm{MAE} = 5.30\text{ dB}$, $\mathrm{RMSE} = 5.74\text{ dB}$ when excluding the normalization point $r_0 = 1\text{ cm}$. All five non-reference residuals are positive ($+3.28$ to $+9.20\text{ dB}$), reflecting both the $1\text{ cm} \to 2\text{ cm}$ rise and a slower empirical decay slope ($\alpha = -0.229 \pm 0.077$, $R^2 = 0.69$) than the 2D FEM slope ($\alpha_{E_z} = -0.463$). In the supplementary post-experiment diagnostic referenced to $r_0 = 2\text{ cm}$, $\mathrm{MAE}$ drops to $2.02\text{ dB}$ across all $5$ positions ($2.53\text{ dB}$, $\mathrm{RMSE} = 3.33\text{ dB}$, $r = 0.738$, $\rho = 0.800$ across the $4$ non-reference positions $\{5, 10, 20, 30\}\text{ cm}$), with $2 \to 5 \to 10\text{ cm}$ differences of $+0.34\text{ dB}$ and $+0.96\text{ dB}$ before a $+5.92\text{ dB}$ secondary lobe at $20\text{ cm}$ and $+2.89\text{ dB}$ at $30\text{ cm}$. Matching the vertical dipole to FEM $\abs{E_z}$ consistently yields smaller discrepancies than comparing against the FEM magnetic-loop observable $\abs{\partial_t B_y}$ across all three frequencies.
+
+    \item \textbf{Deeply Sub-Cutoff VHF Regime ($66\text{ MHz}$, $\lambda = 4.55\text{ m}$):}
+    In the 2D FEM model, a single $8\text{ cm}$ PEC slot ($\approx \lambda/57$) strongly attenuates the evanescent field, predicting $-17.17\text{ dB}$ drop in $\abs{E_z}$ (and $-39.71\text{ dB}$ in $\abs{\partial_t B_y}$) from $1\text{ cm}$ to $30\text{ cm}$. In contrast, the physical measurements remain nearly flat ($\mathrm{MAE} = 8.55\text{ dB}$ all $6$ pts; $10.27\text{ dB}$ excluding $r_0$; empirical slope $\alpha = -0.068 \pm 0.061$, $R^2 = 0.24$), with $\mathrm{SNR}_{0.5} \ge 24.0$ at every position out to $30\text{ cm}$. Because $r \le 0.30\text{ m} \ll \lambda/(2\pi) = 0.72\text{ m}$, all stations lie deep inside the reactive near field; common-mode radiation along the attached power, VGA, and Ethernet cables (Figure~\ref{fig:setup_photo}) and leakage through additional rear seams are plausible explanations for this much slower spatial decay, though independent cable-isolation experiments would be required to quantify their exact share.
+
+    \item \textbf{UHF Cutoff Regime ($750\text{ MHz}$, $\lambda = 40.0\text{ cm}$):}
+    At $750\text{ MHz}$, the measured proxy drops steeply from $2\text{ cm}$ to $5\text{ cm}$ ($-7.04 \pm 0.89\text{ dB}$ relative to $1\text{ cm}$, with residual $-1.95\text{ dB}$ below FEM $\abs{E_z}$), partially recovers at $10\text{ cm}$ ($-3.56 \pm 0.48\text{ dB}$) and $20\text{ cm}$ ($-5.20 \pm 0.57\text{ dB}$), and rises reproducibly to $+3.25 \pm 0.31\text{ dB}$ above the $1\text{ cm}$ reference at $r = 30\text{ cm}$ ($\mathrm{SNR}_{0.5} = 29.7$ [$14.73\text{ dB}$]). Consequently, correlation with the monotonic open-space FEM decay vanishes ($r = +0.018$, $\rho = -0.086$ across all $6$ pts; $r = -0.156$, $\rho = -0.300$, $\mathrm{MAE} = 6.58\text{ dB}$ excluding $r_0$). The non-monotonic spatial oscillation with a deep trough near $5\text{ cm}$ and a strong maximum at $r = 30\text{ cm} = 3\lambda/4$ (adjacent to the acquisition laptop and desk cabling in Figure~\ref{fig:setup_photo}) is consistent with multipath interference, standing waves in the non-anechoic laboratory, and potentially cable reradiation, although the present one-axis dataset cannot independently separate the relative contributions of each mechanism.
+\end{enumerate}
+
+\subsection{Numerical Sensitivity Analysis}
+\label{subsec:fem_sensitivity}
+
+To test whether internal modeling choices within the baseline 2D PDE could account for the positive experimental residuals, Figure~\ref{fig:exp_sensitivity} plots the Level-2 ($h_{\mathrm{near}} = 6\text{ mm}$, $\tau = T_{\mathrm{per}}/32$) FEM sensitivity sweeps executed in \texttt{run\_experimental\_freq\_fem.m} (matching Section~\ref{subsec:sensitivity}): varying internal source coordinate $x_{\mathrm{CPU}} \in \{0.10, 0.15, 0.25\}\text{ m}$ and enlarging the outer Sommerfeld absorbing box from $[-0.60, 0.80] \times [-0.60, 0.60]\text{ m}^2$ ($h_{\mathrm{far},0} = 40\text{ mm}$) to $[-1.00, 1.20] \times [-1.00, 1.00]\text{ m}^2$ ($h_{\mathrm{far},0} = 45\text{ mm}$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{../Figures/exp/exp_08_fem_sensitivity.png}
+\caption{Level-2 MATLAB FEM sensitivity analysis ($h_{\mathrm{near}} = 6\text{ mm}$, $\tau = T_{\mathrm{per}}/32$). Left: Effect of shifting internal source location $x_{\mathrm{CPU}} \in \{0.10, 0.15, 0.25\}\text{ m}$ on normalized $\abs{E_z(r)}$ attenuation at $66$ and $750\text{ MHz}$. Right: Sensitivity to enlarging the outer Sommerfeld absorbing box from $[-0.60,0.80]\times[-0.60,0.60]\text{ m}^2$ to $[-1.00,1.20]\times[-1.00,1.00]\text{ m}^2$.}
+\label{fig:exp_sensitivity}
+\end{figure}
+
+Two quantitative conclusions follow directly from the saved MATLAB outputs:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Low sensitivity to internal source location $x_{\mathrm{CPU}}$:} Shifting the internal source across $\{0.10, 0.15, 0.25\}\text{ m}$ leaves normalized $\abs{E_z(30\text{ cm})}$ unchanged at $-17.42\text{ dB}$ at $66\text{ MHz}$ and varies it over a total span of only $0.21\text{ dB}$ at $750\text{ MHz}$ ($-14.05$, $-14.11$, and $-14.26\text{ dB}$). Thus, misplacement of the idealized internal source coordinate within the 2D chassis cannot explain the $+5$ to $+17\text{ dB}$ discrepancies observed experimentally.
+    \item \textbf{Sensitivity to outer Sommerfeld box placement:} Enlarging the outer absorbing domain to $[-1.00, 1.20] \times [-1.00, 1.00]\text{ m}^2$ shifts $\abs{E_z(30\text{ cm})}$ by $+0.26\text{ dB}$ at $750\text{ MHz}$ ($-14.11 \to -13.85\text{ dB}$) and by $-2.05\text{ dB}$ at $66\text{ MHz}$ ($-17.42 \to -19.47\text{ dB}$). While comparing two finite domains assesses sensitivity to boundary placement rather than establishing the exact infinite-domain truncation error, the sign of the $66\text{ MHz}$ shift (steepening the 2D decay further) indicates that baseline outer-boundary truncation does not account for the nearly flat experimental VHF attenuation.
+\end{itemize}
+
+% =========================================================================
+% SECTION 8: DISCUSSION, LIMITATIONS, AND UNCERTAINTY
+% =========================================================================
+\section{Discussion, Limitations, and Uncertainty Analysis}
+\label{sec:discussion}
+
+Numerical discretization error, experimental measurement uncertainty, and physical model inadequacy must be separated explicitly. Our MMS verification (Section~\ref{subsec:mms}) and three-grid refinement study (Section~\ref{subsec:baseline_100_1000}) provide strong evidence that the MATLAB solver approximates the chosen 2D $\mathrm{TM}_z$ PDE faithfully in smooth regimes, while repeated measurements at fixed tripod positions exhibit small short-term dispersion ($\mathrm{RSD} = 1.79\%$--$8.32\%$, propagated $95\%$ ratio CIs $\pm 0.25$--$1.18\text{ dB}$). However, strong short-term repeatability does \emph{not} imply the absence of systematic measurement errors (such as positioning bias, antenna perturbation, or fixed room reflections), and the large $+2$ to $+17\text{ dB}$ residuals point primarily to physical and experimental factors outside the idealized 2D single-slot PDE. Each factor is classified below by its evidential status: \emph{[Experimentally demonstrated]}, \emph{[Plausible physical interpretation]}, or \emph{[Hypothesis requiring follow-up experiments]}.
+
+\subsection{Mathematical and Numerical Limitations}
+\label{subsec:lim_math}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Two-dimensional $\mathrm{TM}_z$ reduction vs.\ 3D vector Maxwell equations} \emph{[Plausible physical interpretation]}: Assuming $\partial_z = 0$ replaces a finite rectangular honeycomb grille with an infinitely tall vertical slot, producing cylindrical spreading ($\sim r^{-1/2}$) rather than 3D spherical far-field spreading ($\sim r^{-1}$) and omitting finite chassis height, top/bottom cover seams, and cross-polarized $E_x, E_y, H_z$ components.
+    \item \textbf{Single idealized aperture and compact scalar source} \emph{[Experimentally demonstrated apparatus difference; plausible contributor]}: Inspection of Figure~\ref{fig:setup_photo} shows that the real desktop rear panel contains multiple openings (hexagonal honeycomb exhaust vent, PSU grille, PCI slot seams, and I/O cutouts) rather than a single $8\text{ cm}$ slot, while motherboard VRM phases, memory traces, and buses form distributed sources whose superposition can flatten single-slot attenuation.
+    \item \textbf{First-order Sommerfeld ABC sensitivity at VHF} \emph{[Demonstrated by FEM sensitivity sweep]}: Enlarging the outer box from $[-0.60, 0.80] \times [-0.60, 0.60]\text{ m}^2$ to $[-1.00, 1.20] \times [-1.00, 1.00]\text{ m}^2$ shifted $66\text{ MHz}$ $\abs{E_z(30\text{ cm})}$ by $-2.05\text{ dB}$ (versus $+0.26\text{ dB}$ at $750\text{ MHz}$). This assesses boundary-placement sensitivity at VHF; higher-order absorbing boundaries~\cite{engquist1977absorbing} or Perfectly Matched Layers~\cite{berenger1994} would be needed to quantify and eliminate exact truncation error.
+    \item \textbf{Ideal PEC walls and slit-tip singularities} \emph{[Plausible physical interpretation]}: Painted steel exhibits finite conductivity, imperfect panel seam contact impedance, and multi-cell honeycomb diffraction rather than two idealized zero-thickness 2D PEC tips.
+    \item \textbf{Point-field evaluation vs.\ finite physical dipole} \emph{[Plausible physical interpretation]}: Evaluating $\abs{E_z}$ at a mathematical point neglects the finite length ($\sim 20\text{ cm}$ telescopic elements) and mutual impedance loading of a physical dipole placed near a grounded metallic chassis. While matching the dipole to FEM $\abs{E_z}$ reduced $\mathrm{MAE}$ relative to magnetic-loop $\abs{\partial_t B_y}$ at every frequency, exact antenna-factor modeling would require simulating the physical dipole structure itself.
+\end{itemize}
+
+\subsection{Physical Laboratory Limitations}
+\label{subsec:lim_phys}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Near-wall signal rise between $r = 1\text{ cm}$ and $r = 2\text{ cm}$} \emph{[Rise experimentally demonstrated; detuning mechanism is a plausible physical interpretation]}: A reproducible $+1.19 \pm 0.25\text{ dB}$ to $+1.76 \pm 0.45\text{ dB}$ increase from $1\text{ cm}$ to $2\text{ cm}$ appeared at all three frequencies despite randomized distance ordering ($10 \to 2 \to 30 \to 5 \to 1 \to 20\text{ cm}$). This behavior is consistent with near-wall electromagnetic coupling or impedance detuning of a parallel dipole near a grounded metal wall, but independently proving detuning would require vector network analyzer ($S_{11}$) measurements versus distance.
+    \item \textbf{Common-mode cable radiation (AC mains, VGA, Ethernet)} \emph{[Plausible physical interpretation; hypothesis requiring independent verification]}: As seen in Figure~\ref{fig:setup_photo}, the power cord, ferrite-beaded VGA lead, and Ethernet cable exit the rear panel adjacent to the vent and run across the desk toward the acquisition laptop. At $66\text{ MHz}$ ($\lambda/4 = 1.14\text{ m}$), such cables can act as efficient common-mode radiators extending along the probe axis, offering a plausible explanation for the flat $66\text{ MHz}$ attenuation profile; confirming this requires controlled tests with additional ferrite chokes or battery/isolated operation.
+    \item \textbf{Multipath interference, room standing waves, and cable reradiation at $750\text{ MHz}$} \emph{[Non-monotonic pattern experimentally demonstrated; specific mechanisms remain hypotheses]}: Measurements were conducted on an ordinary desk in a non-anechoic room with the acquisition laptop and cables positioned directly beyond $r = 30\text{ cm}$. The reproducible $750\text{ MHz}$ trough near $5\text{ cm}$ and $+3.25 \pm 0.31\text{ dB}$ maximum at $r = 30\text{ cm} = 3\lambda/4$ are consistent with standing-wave multipath reflections and potentially conducted Ethernet-cable reradiation near the laptop, but cannot independently distinguish between these mechanisms without anechoic testing or cable-disconnection controls.
+\end{itemize}
+
+\subsection{Experimental and Instrumentation Limitations}
+\label{subsec:lim_exp}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Ambient RF interference} \emph{[Experimentally demonstrated]}: Commercial FM broadcasts ($88$--$108\text{ MHz}$) masked the original $100\text{ MHz}$ simulation band (confirmed by the \textsc{PC-OFF} control floor of $-57.60\text{ dBFS}$ exceeding \textsc{PC-Idle} $-58.59\text{ dBFS}$), while $450\text{ MHz}$ traffic produced $0.237\%$ ADC clipping. Pre-validation lock-in screening cleanly isolated unclipped bands ($66, 750, 880\text{ MHz}$).
+    \item \textbf{Receiver linearity and dynamic range} \emph{[Clipping absence experimentally verified; full linearity remains an assumption]}: Although every spatial validation capture recorded $0.000\%$ 8-bit ADC full-scale clipping ($\abs{I}, \abs{Q} < 0.985$), absence of ADC clipping does \emph{not} guarantee the absence of all receiver nonlinearities (such as RF front-end LNA/mixer compression from strong out-of-band signals or low-bit quantization effects). At $880\text{ MHz}$ and $r = 30\text{ cm}$, $\mathrm{SNR}_{0.5}$ declined to $6.3$ ($8.00\text{ dB}$, min $4.9$), placing $30\text{ cm}$ near the practical detection floor of the unamplified 8-bit receiver.
+    \item \textbf{Uncalibrated scale and shared-reference correlation} \emph{[Inherent methodological limitation]}: Without a calibrated antenna factor $AF(f)$ and reference field generator, absolute field strengths in $\mathrm{V/m}$ are unavailable, so $A_{\mathrm{exp}}(r) = \sqrt{\Delta P_{0.5}(r)}$ is strictly a relative amplitude proxy. Furthermore, normalizing all distances by the same sample mean $\bar{A}_{\mathrm{exp}}(r_0)$ induces shared-reference correlation across all $r \neq r_0$ and imposes zero error at $r_0$, which is why Table~\ref{tab:comparison_metrics} reports both full-set and reference-excluded discrepancy metrics alongside two-sample ratio CIs.
+    \item \textbf{Systematic positioning and alignment uncertainty} \emph{[Systematic experimental uncertainty]}: Manual ruler positioning of the tripod base along the rear normal carries an estimated systematic/setup uncertainty of $\delta r \approx \pm 0.5\text{ cm}$ (plus minor angular or height variation when repositioning), which is not captured by fixed-position repetition variance and can contribute $\sim \pm 0.5$--$1.0\text{ dB}$ where near-field gradients are steep.
+    \item \textbf{Acquisition timing jitter, clock sync, and mains outage} \emph{[Experimentally documented]}: Inline Welch PSD updates produced non-uniform inter-block intervals ($\approx 45\text{ ms}$, $\sim 22\text{ Hz}$); exact non-uniform least-squares harmonic demodulation on true hardware timestamps eliminated uniform-FFT smearing. Cross-host HTTP clock sync carries $\pm 177$--$192\text{ ms}$ RTT uncertainty (affecting absolute phase only, with zero bias on $|\Delta P_{0.5}|$). A local mains power interruption during the $r = 5\text{ cm}$ session paused the target desktop after the $66$ and $750\text{ MHz}$ repetitions; battery-powered \textsc{PC-OFF} controls were acquired during the outage before restoring power and completing the three $880\text{ MHz}$ repetitions at the undisturbed tripod position.
+\end{itemize}

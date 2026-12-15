@@ -1,0 +1,506 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Boundary Conditions, Domain Geometry, and Smooth Source Derivations}
+\label{app:bcs}
+
+\subsection{Computational Geometry}
+
+The computational domain is a two-dimensional rectangular
+region surrounding a metallic computer chassis.
+
+The exterior computational rectangle is
+
+\begin{equation}
+    \Omega_{\mathrm{ext}}
+    =
+    (-0.6,0.8)\times(-0.6,0.6)
+    \ \mathrm{m}^2.
+\end{equation}
+
+The chassis occupies the rectangular region
+
+\begin{equation}
+    [0,0.45]\times[-0.10,0.10]
+    \ \mathrm{m}^2.
+\end{equation}
+
+Its metallic walls are idealized as zero-thickness
+PEC boundaries.
+
+A ventilation aperture is located at
+
+\begin{equation}
+    x=0.45\ \mathrm{m},
+    \qquad
+    -0.04<y<0.04\ \mathrm{m}.
+\end{equation}
+
+The aperture width is therefore
+
+\begin{equation}
+    a=\SI{0.08}{\meter}.
+\end{equation}
+
+The effective CPU source is positioned at
+
+\begin{equation}
+    (x_s,y_s)
+    =
+    (0.15,0)\ \mathrm{m}.
+\end{equation}
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}[scale=6]
+
+    % Exterior domain
+    \draw[blue,thick,dashed]
+        (-0.6,-0.6) rectangle (0.8,0.6);
+
+    % PEC chassis
+    \draw[very thick]
+        (0.45,0.04)
+        -- (0.45,0.10)
+        -- (0,0.10)
+        -- (0,-0.10)
+        -- (0.45,-0.10)
+        -- (0.45,-0.04);
+
+    % CPU source
+    \fill[red] (0.15,0) circle (0.012);
+
+    \node[above,red,font=\small]
+        at (0.15,0.015) {CPU};
+
+    % Probe line
+    \draw[orange,thick,->]
+        (0.46,0) -- (0.77,0);
+
+    \foreach \x in {0.46,0.50,0.55,0.65,0.75}
+        \fill[orange] (\x,0) circle (0.006);
+
+    \node[above,font=\small]
+        at (0.61,0.03) {Probes};
+
+    % Boundary labels
+    \node[blue,above]
+        at (0.1,0.6) {$\Gamma_A$};
+
+    \node[above]
+        at (0.25,0.10) {$\Gamma_D$};
+
+    \node[below,font=\small]
+        at (0.25,-0.11) {Metallic chassis};
+
+    \draw[<->]
+        (0,-0.19) -- (0.45,-0.19);
+
+    \node[below,font=\small]
+        at (0.225,-0.19) {$0.45$ m};
+
+    \draw[<->]
+        (-0.07,-0.10) -- (-0.07,0.10);
+
+    \node[left,font=\small]
+        at (-0.07,0) {$0.20$ m};
+
+    \node[right,font=\small]
+        at (0.45,-0.05) {Vent};
+
+\end{tikzpicture}
+
+\caption{Idealized two-dimensional computational
+geometry, metallic boundaries, CPU source,
+ventilation aperture, and observation points.}
+
+\end{figure}
+
+% ---------------------------------------------------------
+
+\subsection{Perfect Electric Conductor Boundary}
+
+On an ideal Perfect Electric Conductor, the
+tangential electric field at the surface vanishes:
+
+\begin{equation}
+    \mathbf{n}\times\mathbf{E}
+    =
+    \mathbf{0}.
+\end{equation}
+
+In the present two-dimensional geometry,
+
+\begin{equation}
+    \mathbf{n}
+    =
+    \begin{pmatrix}
+        n_x\\
+        n_y\\
+        0
+    \end{pmatrix}
+\end{equation}
+
+and
+
+\begin{equation}
+    \mathbf{E}
+    =
+    \begin{pmatrix}
+        0\\
+        0\\
+        E_z
+    \end{pmatrix}.
+\end{equation}
+
+Consequently,
+
+\begin{equation}
+    \mathbf{n}\times\mathbf{E}
+    =
+    \begin{pmatrix}
+        n_y E_z\\
+        -n_x E_z\\
+        0
+    \end{pmatrix}
+    =
+    \mathbf{0}.
+\end{equation}
+
+Since $\mathbf{n}$ is a unit normal vector,
+
+\begin{equation}
+    n_x^2+n_y^2=1,
+\end{equation}
+
+the preceding condition implies
+
+\begin{equation}
+    \boxed{
+        E_z=0
+        \qquad \text{on }\Gamma_D.
+    }
+\end{equation}
+
+Equivalently,
+
+\begin{equation}
+    u=0
+    \qquad\text{on }\Gamma_D.
+\end{equation}
+
+This is a homogeneous essential Dirichlet condition.
+
+The ideal PEC assumption neglects finite electrical
+conductivity, skin-depth losses, imperfect contacts,
+and additional leakage mechanisms.
+
+% ---------------------------------------------------------
+
+\subsection{Sommerfeld Absorbing Boundary Condition}
+
+The physical electromagnetic domain extends beyond the
+finite computational rectangle.
+
+An artificial outer boundary is therefore introduced
+to truncate the infinite exterior domain.
+
+A first-order local absorbing boundary condition is
+
+\begin{equation}
+    \boxed{
+        \frac{\partial u}{\partial n}
+        +
+        \frac{1}{c}
+        \frac{\partial u}{\partial t}
+        =
+        s
+        \qquad\text{on }\Gamma_A.
+    }
+    \label{app_eq:abc}
+\end{equation}
+
+For the homogeneous radiation condition,
+
+\begin{equation}
+    s=0.
+\end{equation}
+
+Consider a normally outgoing plane wave
+
+\begin{equation}
+    u(x,t)=F(x-ct).
+\end{equation}
+
+Its derivatives satisfy
+
+\begin{align}
+    u_x &= F'(x-ct),\\
+    u_t &= -cF'(x-ct).
+\end{align}
+
+Hence,
+
+\begin{equation}
+    u_x+\frac{1}{c}u_t=0.
+\end{equation}
+
+This explains why the first-order condition exactly
+absorbs a normally incident outgoing plane wave in
+the continuous planar setting.
+
+However, it is not perfectly absorbing for arbitrary
+angles of incidence.
+
+For an incident plane wave making an angle $\theta$
+with the outward normal, the magnitude of the
+reflection coefficient in this idealized setting is
+
+\begin{equation}
+    \boxed{
+    \abs{\mathcal{R}(\theta)}
+    =
+    \frac{1-\cos\theta}
+         {1+\cos\theta}
+    }.
+\end{equation}
+
+For normal incidence,
+
+\begin{equation}
+    \theta=0
+    \quad\Longrightarrow\quad
+    \abs{\mathcal{R}}=0.
+\end{equation}
+
+For increasingly oblique incidence, artificial
+reflection becomes more significant.
+
+Therefore, the Sommerfeld boundary condition
+approximates outgoing radiation rather than eliminating
+all artificial reflections.
+
+Higher-order absorbing conditions and Perfectly
+Matched Layers (PMLs) may provide improved absorption
+in more advanced electromagnetic simulations
+\cite{engquist1977absorbing,berenger1994}.
+
+% ---------------------------------------------------------
+
+\subsection{Initial Conditions}
+
+Since the wave equation is second order in time,
+two independent initial conditions are required:
+
+\begin{align}
+    u(x,y,0)
+    &=
+    u_0(x,y),
+    \\
+    u_t(x,y,0)
+    &=
+    v_0(x,y).
+\end{align}
+
+The simulation assumes an initially resting
+electromagnetic configuration:
+
+\begin{align}
+    u(x,y,0)
+    &=
+    0,
+    \\
+    u_t(x,y,0)
+    &=
+    0.
+\end{align}
+
+For subsequent magnetic-field reconstruction,
+we also assume
+
+\begin{equation}
+    \mathbf{B}(x,y,0)=\mathbf{0}.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Smooth Source Waveform Design}
+
+The CPU switching activity is modeled using a
+localized effective electromagnetic excitation.
+
+A separable source is introduced:
+
+\begin{equation}
+    f(x,y,t)
+    =
+    \psi(x,y)q(t),
+\end{equation}
+
+where $\psi$ describes the spatial distribution and
+$q$ describes the temporal excitation.
+
+A possible localized spatial profile is
+
+\begin{equation}
+    \psi(x,y)
+    =
+    \exp
+    \left[
+        -\frac{
+            (x-x_s)^2+(y-y_s)^2
+        }{2\sigma^2}
+    \right].
+\end{equation}
+
+Here, $\sigma$ controls the spatial extent of the
+effective source.
+
+The excitation angular frequency is
+
+\begin{equation}
+    \omega=2\pi f_0,
+\end{equation}
+
+where $f_0$ denotes the excitation frequency.
+
+The corresponding RF period is
+
+\begin{equation}
+    T_{\mathrm{per}}=\frac{1}{f_0}.
+\end{equation}
+
+To avoid an abrupt excitation, define a ramp duration
+
+\begin{equation}
+    T_{\mathrm{ramp}}
+    =
+    3T_{\mathrm{per}}.
+\end{equation}
+
+The smooth ramp envelope is
+
+\begin{equation}
+    w(t)=
+    \begin{cases}
+        \displaystyle
+        \sin^2
+        \left(
+            \frac{\pi t}{2T_{\mathrm{ramp}}}
+        \right),
+        &
+        0\leq t\leq T_{\mathrm{ramp}},
+        \\[8pt]
+        1,
+        &
+        t>T_{\mathrm{ramp}}.
+    \end{cases}
+\end{equation}
+
+Its derivative is
+
+\begin{equation}
+    w'(t)=
+    \begin{cases}
+        \displaystyle
+        \frac{\pi}{2T_{\mathrm{ramp}}}
+        \sin
+        \left(
+            \frac{\pi t}{T_{\mathrm{ramp}}}
+        \right),
+        &
+        0\leq t\leq T_{\mathrm{ramp}},
+        \\[8pt]
+        0,
+        &
+        t>T_{\mathrm{ramp}}.
+    \end{cases}
+\end{equation}
+
+The endpoint conditions are
+
+\begin{align}
+    w(0)&=0,\\
+    w'(0)&=0,\\
+    w(T_{\mathrm{ramp}})&=1,\\
+    w'(T_{\mathrm{ramp}})&=0.
+\end{align}
+
+Thus, the ramp is continuously differentiable.
+
+An effective forcing waveform may be defined as
+
+\begin{equation}
+    q(t)
+    =
+    q_0 w(t)\sin(\omega t).
+\end{equation}
+
+This waveform reduces high-frequency components
+associated with abrupt source activation.
+
+\begin{remark}
+If $q(t)$ is instead defined through a prescribed
+physical current density,
+
+\begin{equation}
+    J_z(x,y,t)
+    =
+    J_0\psi(x,y)w(t)\sin(\omega t),
+\end{equation}
+
+then the correct wave-equation forcing is
+
+\begin{align}
+    f(x,y,t)
+    &=
+    -\mu_0\partial_tJ_z
+    \\
+    &=
+    -\mu_0J_0\psi(x,y)
+    \bigl[
+        w'(t)\sin(\omega t)
+        +
+        \omega w(t)\cos(\omega t)
+    \bigr].
+\end{align}
+
+The prescribed current and prescribed wave-equation
+forcing must not be treated as identical quantities.
+
+If $\psi$ is dimensionless, the effective forcing
+amplitude $q_0$ has units of $\mathrm{V/m^3}$.
+\end{remark}
+
+\begin{figure}[H]
+\centering
+
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.9\textwidth,
+    height=6cm,
+    xlabel={Time in RF periods},
+    ylabel={Normalized amplitude},
+    xmin=0,
+    xmax=7,
+    ymin=-1.2,
+    ymax=1.2,
+    grid=major,
+    legend pos=south east
+]
+\addplot[blue,thick,domain=0:3,samples=250] {((sin(30*x))^2)*sin(360*x)};
+\addlegendentry{Excitation}
+\addplot[blue,thick,domain=3:7,samples=350,forget plot] {sin(360*x)};
+\addplot[red,dashed,thick,domain=0:3,samples=150] {(sin(30*x))^2};
+\addlegendentry{Ramp envelope}
+\addplot[red,dashed,thick,domain=3:7,samples=50,forget plot] {1};
+\end{axis}
+\end{tikzpicture}
+
+\caption{Illustration of a smoothly activated
+sinusoidal electromagnetic excitation.}
+
+\end{figure}
+
+% =========================================================
+% SECTION 2
+% =========================================================

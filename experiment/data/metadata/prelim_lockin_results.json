@@ -1,0 +1,110 @@
+{
+  "gain_db": 36.4,
+  "sample_rate_hz": 2400000.0,
+  "results": [
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 21.40795862269754,
+      "wb_amp_05_db": 0.5398720366417563,
+      "wb_mod_snr": 16.862350462414216,
+      "best_bin_freq_mhz": 66.8578125,
+      "best_bin_amp_05_db": 0.7293211783947547,
+      "best_bin_mod_snr": 18.33787560735795,
+      "n_bins_snr_gt_6": 404,
+      "mean_band_dbfs": -23.713410874717255,
+      "center_mhz": 66.0,
+      "capture_id": "prelim_lockin_66MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 22.03223095065755,
+      "wb_amp_05_db": 0.13904600424146407,
+      "wb_mod_snr": 29.955221258953525,
+      "best_bin_freq_mhz": 100.5015625,
+      "best_bin_amp_05_db": 0.6121407194038183,
+      "best_bin_mod_snr": 5.571311526347876,
+      "n_bins_snr_gt_6": 0,
+      "mean_band_dbfs": -18.39867343513333,
+      "center_mhz": 100.0,
+      "capture_id": "prelim_lockin_100MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 22.562107842363275,
+      "wb_amp_05_db": 1.3142975177848548,
+      "wb_mod_snr": 6.553726439703654,
+      "best_bin_freq_mhz": 166.103125,
+      "best_bin_amp_05_db": 5.9809234920601035,
+      "best_bin_mod_snr": 7.409172074765291,
+      "n_bins_snr_gt_6": 5,
+      "mean_band_dbfs": -21.92527931614926,
+      "center_mhz": 166.0,
+      "capture_id": "prelim_lockin_166MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 21.753175419781893,
+      "wb_amp_05_db": 0.05004840721273248,
+      "wb_mod_snr": 5.8618777085035525,
+      "best_bin_freq_mhz": 200.4828125,
+      "best_bin_amp_05_db": 0.15788242281056938,
+      "best_bin_mod_snr": 4.692657159694878,
+      "n_bins_snr_gt_6": 0,
+      "mean_band_dbfs": -24.290140276539084,
+      "center_mhz": 200.0,
+      "capture_id": "prelim_lockin_200MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 22.31311096086942,
+      "wb_amp_05_db": 0.06265682003830944,
+      "wb_mod_snr": 5.669969874722752,
+      "best_bin_freq_mhz": 332.5125,
+      "best_bin_amp_05_db": 0.12141163341788704,
+      "best_bin_mod_snr": 4.747433221131424,
+      "n_bins_snr_gt_6": 0,
+      "mean_band_dbfs": -32.59407466457736,
+      "center_mhz": 333.0,
+      "capture_id": "prelim_lockin_333MHz"
+    },
+    {
+      "clip_max_pct": 0.23651123046875,
+      "fs_env_hz": 22.060640288023897,
+      "wb_amp_05_db": 0.5156232256901137,
+      "wb_mod_snr": 3.765595220127917,
+      "best_bin_freq_mhz": 450.0984375,
+      "best_bin_amp_05_db": 0.7761333850787631,
+      "best_bin_mod_snr": 5.12370363385175,
+      "n_bins_snr_gt_6": 0,
+      "mean_band_dbfs": -26.673748722782843,
+      "center_mhz": 450.0,
+      "capture_id": "prelim_lockin_450MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 21.905613094299294,
+      "wb_amp_05_db": 0.27471720661911725,
+      "wb_mod_snr": 3.363899760689701,
+      "best_bin_freq_mhz": 749.26875,
+      "best_bin_amp_05_db": 0.39054597008715114,
+      "best_bin_mod_snr": 13.947034022847307,
+      "n_bins_snr_gt_6": 351,
+      "mean_band_dbfs": -32.65198752692132,
+      "center_mhz": 750.0,
+      "capture_id": "prelim_lockin_750MHz"
+    },
+    {
+      "clip_max_pct": 0.0,
+      "fs_env_hz": 22.009657837859418,
+      "wb_amp_05_db": 0.04559273145743196,
+      "wb_mod_snr": 3.6197989678910045,
+      "best_bin_freq_mhz": 1000.0140625,
+      "best_bin_amp_05_db": 1.2791428284758668,
+      "best_bin_mod_snr": 6.701085406803817,
+      "n_bins_snr_gt_6": 3,
+      "mean_band_dbfs": -37.72767238616943,
+      "center_mhz": 1000.0,
+      "capture_id": "prelim_lockin_1000MHz"
+    }
+  ]
+}

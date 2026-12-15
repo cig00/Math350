@@ -1,0 +1,75 @@
+% =========================================================================
+% SECTION 4: FINITE ELEMENT SPATIAL & NEWMARK TEMPORAL DISCRETIZATION
+% =========================================================================
+\section{Finite Element Spatial and Newmark Temporal Discretization}
+\label{sec:p2_discretization}
+
+This section summarizes the conforming $\mathbb{P}_1$ spatial Galerkin discretization, the local element matrices, the transition from Backward Euler to Newmark average acceleration, and the stability, energy, and dispersion properties of the resulting fully discrete scheme. Full element integrations, algebraic predictor--corrector derivations, the SPD proof, the discrete energy theorem, and the phase-dispersion derivation are preserved in Appendices~\ref{app:fem_elements}, \ref{app:quad_mesh}, and~\ref{app:newmark}.
+
+\subsection{Conforming $\mathbb{P}_1$ Spatial Discretization}
+\label{subsec:p2_p1_fem}
+
+Let $\mathcal{T}_h$ be a conforming triangulation of $\Omega$ whose edges align exactly with the PEC chassis walls $\Gamma_D$, the $8\text{ cm}$ vent aperture, the symmetry axis $y = 0$, and the outer box $\Gamma_A$. Let $V_h \subset V = H^1_{\Gamma_D}(\Omega)$ be the space of continuous piecewise-linear ($\mathbb{P}_1$) functions vanishing at all Dirichlet nodes $\mathcal{N}_K \subset \Gamma_D$, spanned by the nodal hat basis $\{\phi_j\}_{j \in \mathcal{N}_U}$ associated with the $N_1 = \abs{\mathcal{N}_U}$ free nodes:
+\begin{equation}
+    u_h(x,y,t) = \sum_{j \in \mathcal{N}_U} V_j(t)\,\phi_j(x,y).
+    \label{eq:fem_ansatz}
+\end{equation}
+Substituting \eqref{eq:fem_ansatz} into \eqref{eq:p2_weak} and testing against $v_h = \phi_i$ ($i \in \mathcal{N}_U$) yields the second-order semi-discrete linear ODE system
+\begin{equation}
+    M\ddot{V}(t) + C\dot{V}(t) + KV(t) = r(t), \qquad V(0) = \mathbf{0},\quad \dot{V}(0) = \mathbf{0},
+    \label{eq:semidiscrete_ode}
+\end{equation}
+with global sparse $N_1 \times N_1$ matrices $M_{ij} = m(\phi_j, \phi_i)$, $C_{ij} = d(\phi_j, \phi_i)$, $K_{ij} = a(\phi_j, \phi_i)$, and load vector $r_i(t) = \ell(t; \phi_i)$.
+
+Mapping each physical triangle $T = \operatorname{conv}(P_1, P_2, P_3)$ from the reference triangle $\widehat{T} = \operatorname{conv}\{(0,0),(1,0),(0,1)\}$ via the affine transformation $\mathbf{x} = P_1 + J_T \hat{\mathbf{x}}$ (with Jacobian $J_T = [P_2 - P_1,\; P_3 - P_1]$ and $\det J_T = 2\abs{T} > 0$) yields constant physical basis gradients $G_T = \widehat{G}\, J_T^{-1} \in \R^{3\times 2}$, where $\widehat{G} = \bigl[\begin{smallmatrix} -1 & -1 \\ 1 & 0 \\ 0 & 1 \end{smallmatrix}\bigr]$, and closed-form local element matrices (Appendix~\ref{app:fem_elements}):
+\begin{equation}
+    M_T = \frac{\abs{T}}{12c^2}\begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{pmatrix}, \qquad
+    K_T = \abs{T}\,G_T G_T^T, \qquad
+    C_E = \frac{\abs{E}}{6c}\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix},
+    \label{eq:local_matrices}
+\end{equation}
+where $M_T$ and $K_T$ are assembled over all triangles $T \in \mathcal{T}_h$, whereas the $2\times 2$ boundary damping matrix $C_E$ is assembled exclusively along absorbing edges $E \subset \Gamma_A$ of length $\abs{E}$. The domain load $r_i(t)$ is evaluated using the 3-point edge-midpoint quadrature rule (exact for polynomials of degree $\le 2$; Appendix~\ref{app:quad_mesh}).
+
+\subsection{Why Backward Euler Was Replaced with Newmark Average Acceleration}
+\label{subsec:p2_newmark}
+
+While Backward Euler is optimal for first-order parabolic diffusion, applying it to an undamped second-order wave oscillator $\ddot{q} + \omega^2 q = 0$ introduces strong first-order artificial numerical dissipation ($\mathcal{O}(\tau)$ amplitude decay per period), destroying wave propagation over tens of RF cycles. Conversely, explicit central differences impose a strict Courant--Friedrichs--Lewy (CFL) step restriction $\tau \le C_{\mathrm{CFL}} h_{\min}/c$ that becomes prohibitive on locally graded meshes near the vent lips ($h_{\min} = 3\text{ mm}$).
+
+We therefore adopt the implicit \textbf{Newmark-$\beta$ average-acceleration scheme}~\cite{newmark1959method} with parameters
+\begin{equation}
+    \beta = \frac{1}{4}, \qquad \gamma = \frac{1}{2}.
+    \label{eq:newmark_params}
+\end{equation}
+On a uniform temporal grid $t_n = n\tau$ ($n = 0,1,\dots,N_t$), the predictor--corrector formulation advances $(V^n, \dot{V}^n, \ddot{V}^n)$ via:
+\begin{align}
+    \widetilde{V}^{n+1} &= V^n + \tau \dot{V}^n + \frac{\tau^2}{4}\ddot{V}^n, &
+    \widetilde{\dot{V}}^{n+1} &= \dot{V}^n + \frac{\tau}{2}\ddot{V}^n, \label{eq:nm_pred}\\
+    K_{\mathrm{eff}} V^{n+1} &= r(t_{n+1}) + \frac{4}{\tau^2}M\widetilde{V}^{n+1} + C\!\left(\frac{2}{\tau}\widetilde{V}^{n+1} - \widetilde{\dot{V}}^{n+1}\right), \label{eq:nm_solve}\\
+    \ddot{V}^{n+1} &= \frac{4}{\tau^2}\bigl(V^{n+1} - \widetilde{V}^{n+1}\bigr), &
+    \dot{V}^{n+1} &= \widetilde{\dot{V}}^{n+1} + \frac{\tau}{2}\ddot{V}^{n+1}, \label{eq:nm_corr}
+\end{align}
+with consistent initial acceleration $M\ddot{V}^0 = r(0) - C\dot{V}^0 - KV^0 = \mathbf{0}$ and constant effective system matrix
+\begin{equation}
+    K_{\mathrm{eff}} = \frac{4}{\tau^2}M + \frac{2}{\tau}C + K.
+    \label{eq:keff}
+\end{equation}
+
+\begin{proposition}[SPD Structure, Unconditional Stability, and Phase Dispersion]
+\label{prop:newmark}
+For every $\tau > 0$ and $\beta = \frac{1}{4}$, $\gamma = \frac{1}{2}$:
+\begin{enumerate}[leftmargin=*, label=(\roman*)]
+    \item $K_{\mathrm{eff}}$ is strictly \textbf{symmetric positive definite (SPD)} because $M \succ 0$, $K \succ 0$ (on $V_h$), and $C \succeq 0$ are symmetric. Thus $K_{\mathrm{eff}}$ admits a unique sparse Cholesky factorization $P^T K_{\mathrm{eff}} P = R^T R$ (computed once per simulation with Approximate Minimum Degree permutation $P$).
+    \item For the unforced problem ($r \equiv \mathbf{0}$), the discrete wave energy $\mathcal{E}_h^n = \frac{1}{2}(\dot{V}^n)^T M \dot{V}^n + \frac{1}{2}(V^n)^T K V^n$ satisfies the exact dissipation identity
+    \begin{equation}
+        \mathcal{E}_h^{n+1} - \mathcal{E}_h^n = -\frac{\tau}{4}\bigl(\dot{V}^{n+1} + \dot{V}^n\bigr)^T C \bigl(\dot{V}^{n+1} + \dot{V}^n\bigr) \le 0,
+        \label{eq:disc_energy}
+    \end{equation}
+    guaranteeing unconditional stability with \textbf{zero artificial numerical damping} in the interior (all dissipation originates purely from the physical absorbing boundary $C$).
+    \item The scheme is second-order accurate in time ($\mathcal{O}(\tau^2)$), but exhibits a purely dispersive modal phase lag governed by
+    \begin{equation}
+        \widetilde{\omega} = \frac{2}{\tau}\arctan\!\left(\frac{\omega\tau}{2}\right) = \omega\!\left(1 - \frac{(\omega\tau)^2}{12} + \mathcal{O}\bigl((\omega\tau)^4\bigr)\right).
+        \label{eq:phase_disp}
+    \end{equation}
+    Consequently, unconditional stability alone does not ensure accuracy: resolving high-frequency waves over many cycles still requires sufficiently fine $\tau$ and $h$ to control cumulative phase drift (verified in Section~\ref{sec:p2_impl_verif} and proven in Appendix~\ref{app:newmark}).
+\end{enumerate}
+\end{proposition}

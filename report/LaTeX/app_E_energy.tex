@@ -1,0 +1,303 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Coercivity, Continuity, and Continuous Energy Estimates}
+\label{app:energy}
+
+\subsection{Friedrichs--Poincar\'e Coercivity}
+
+Assume that the computational domain admits the
+appropriate Poincar\'e inequality and that the
+Dirichlet boundary constrains the constant mode
+on each connected component.
+
+Then there exists $C_P>0$ such that
+
+\begin{equation}
+    \norm{v}_{L^2(\Omega)}
+    \leq
+    C_P\norm{\nabla v}_{L^2(\Omega)}
+    \qquad
+    \forall v\in\mathcal{V}.
+\end{equation}
+
+Hence,
+
+\begin{align}
+    \norm{v}_{H^1(\Omega)}^2
+    &=
+    \norm{v}_{L^2(\Omega)}^2
+    +
+    \norm{\nabla v}_{L^2(\Omega)}^2
+    \\
+    &\leq
+    (C_P^2+1)
+    \norm{\nabla v}_{L^2(\Omega)}^2.
+\end{align}
+
+Rearranging,
+
+\begin{equation}
+    \boxed{
+    a(v,v)
+    \geq
+    \alpha
+    \norm{v}_{H^1(\Omega)}^2
+    }
+\end{equation}
+
+where
+
+\begin{equation}
+    \alpha
+    =
+    \frac{1}{1+C_P^2}
+    >
+    0.
+\end{equation}
+
+Thus, the stiffness bilinear form is coercive on
+the constrained test space.
+
+If the Dirichlet boundary is removed completely,
+nonzero constant functions satisfy
+
+\begin{equation}
+    a(v,v)=0.
+\end{equation}
+
+Therefore, coercivity of the stiffness form is lost
+on the full space $H^1(\Omega)$.
+
+However, this does not automatically imply that
+the time-dependent wave problem is non-unique.
+Prescribed initial data and the positive mass
+operator remain important in the evolution problem.
+
+% ---------------------------------------------------------
+
+\subsection{Boundedness of the Forcing Functional}
+
+Using the Cauchy--Schwarz inequality,
+
+\begin{align}
+    \abs{\ell(v;t)}
+    &\leq
+    \norm{f}_{L^2(\Omega)}
+    \norm{v}_{L^2(\Omega)}
+    \nonumber\\
+    &\quad+
+    \norm{s}_{L^2(\Gamma_A)}
+    \norm{v}_{L^2(\Gamma_A)}.
+\end{align}
+
+Under the relevant trace assumptions,
+
+\begin{equation}
+    \norm{v}_{L^2(\Gamma_A)}
+    \leq
+    C_{\mathrm{tr}}
+    \norm{v}_{H^1(\Omega)}.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \abs{\ell(v;t)}
+    \leq
+    \left(
+        \norm{f}_{L^2(\Omega)}
+        +
+        C_{\mathrm{tr}}
+        \norm{s}_{L^2(\Gamma_A)}
+    \right)
+    \norm{v}_{H^1(\Omega)}.
+\end{equation}
+
+The forcing functional is consequently bounded
+under the stated assumptions.
+
+% ---------------------------------------------------------
+
+\subsection{Continuous Energy Identity}
+
+Define the mathematical wave energy
+
+\begin{equation}
+    \boxed{
+    \mathscr{E}(t)
+    =
+    \frac{1}{2c^2}
+    \norm{u_t}_{L^2(\Omega)}^2
+    +
+    \frac{1}{2}
+    \norm{\nabla u}_{L^2(\Omega)}^2
+    }.
+\end{equation}
+
+Consider the unforced homogeneous problem:
+
+\begin{equation}
+    f=g=s=0.
+\end{equation}
+
+For sufficiently regular solutions, choose
+
+\begin{equation}
+    v=u_t.
+\end{equation}
+
+Because $u=0$ on $\Gamma_D$, its time derivative
+also vanishes there.
+
+Substituting into the weak formulation gives
+
+\begin{equation}
+    \frac{1}{c^2}
+    \int_\Omega u_{tt}u_t\,\dd A
+    +
+    \frac{1}{c}
+    \int_{\Gamma_A}u_t^2\,\dd\sigma
+    +
+    \int_\Omega\nabla u\cdot\nabla u_t\,\dd A
+    =
+    0.
+\end{equation}
+
+Using the chain rule,
+
+\begin{equation}
+    \int_\Omega u_{tt}u_t\,\dd A
+    =
+    \frac{1}{2}
+    \frac{\dd}{\dd t}
+    \norm{u_t}_{L^2(\Omega)}^2.
+\end{equation}
+
+Similarly,
+
+\begin{equation}
+    \int_\Omega
+    \nabla u\cdot\nabla u_t\,\dd A
+    =
+    \frac{1}{2}
+    \frac{\dd}{\dd t}
+    \norm{\nabla u}_{L^2(\Omega)}^2.
+\end{equation}
+
+Combining these expressions,
+
+\begin{equation}
+    \boxed{
+    \frac{\dd\mathscr{E}}{\dd t}
+    =
+    -\frac{1}{c}
+    \norm{u_t}_{L^2(\Gamma_A)}^2
+    \leq 0
+    }.
+    \label{app_eq:energy}
+\end{equation}
+
+Integrating over time,
+
+\begin{equation}
+    \mathscr{E}(t)
+    +
+    \frac{1}{c}
+    \int_0^t
+    \norm{u_t(\cdot,\xi)}_{L^2(\Gamma_A)}^2
+    \,\dd\xi
+    =
+    \mathscr{E}(0).
+\end{equation}
+
+This establishes the dissipative character of the
+mathematical wave energy under the homogeneous
+absorbing boundary condition.
+
+The more general forced identity is
+
+\begin{align}
+    \frac{\dd\mathscr{E}}{\dd t}
+    &=
+    -\frac{1}{c}
+    \norm{u_t}_{L^2(\Gamma_A)}^2
+    \nonumber\\
+    &\quad+
+    \int_\Omega fu_t\,\dd A
+    +
+    \int_{\Gamma_A}su_t\,\dd\sigma.
+\end{align}
+
+\begin{remark}
+The energy identity proves that the homogeneous
+absorbing boundary cannot increase the mathematical
+wave energy.
+
+It does not prove that all outgoing waves are
+absorbed without reflection.
+\end{remark}
+
+% ---------------------------------------------------------
+
+\subsection{Mathematical Energy versus Physical
+Electromagnetic Energy}
+
+The mathematical energy used in the preceding
+stability proof should not be confused directly
+with the physical electromagnetic energy.
+
+The physical electromagnetic energy density is
+
+\begin{equation}
+    w_{\mathrm{EM}}
+    =
+    \frac{1}{2}
+    \left(
+        \varepsilon_0\abs{\mathbf{E}}^2
+        +
+        \mu_0\abs{\mathbf{H}}^2
+    \right).
+\end{equation}
+
+For the $\mathrm{TM}_z$ model,
+
+\begin{equation}
+    w_{\mathrm{EM}}
+    =
+    \frac{1}{2}
+    \left(
+        \varepsilon_0 E_z^2
+        +
+        \frac{B_x^2+B_y^2}{\mu_0}
+    \right).
+\end{equation}
+
+The corresponding energy per unit length in the
+invariant $z$ direction is
+
+\begin{equation}
+    W_{\mathrm{EM}}(t)
+    =
+    \int_\Omega
+    w_{\mathrm{EM}}\,\dd A.
+\end{equation}
+
+The physical energy flux is described by the
+Poynting vector
+
+\begin{equation}
+    \mathbf{S}
+    =
+    \mathbf{E}\times\mathbf{H}.
+\end{equation}
+
+The mathematical wave energy $\mathscr{E}(t)$ is
+instead a convenient functional for analyzing the
+scalar hyperbolic equation.
+
+Although both quantities are related to the
+underlying electromagnetic dynamics, they are
+not generally identical.
+
+% =========================================================
+% SECTION 3
+% =========================================================

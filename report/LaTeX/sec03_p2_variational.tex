@@ -1,0 +1,66 @@
+% =========================================================================
+% SECTION 3: VARIATIONAL FORMULATION AND WELL-POSEDNESS
+% =========================================================================
+\section{Variational Formulation and Well-Posedness}
+\label{sec:p2_variational}
+
+To discretize the hyperbolic initial-boundary value problem \eqref{eq:wave_pde}--\eqref{eq:wave_ic} with conforming $\mathbb{P}_1$ finite elements---whose gradients are piecewise constant and lack classical second derivatives---we pass to the semi-variational formulation. Detailed functional-analytic definitions, trace estimates, and step-by-step proofs are preserved in Appendices~\ref{app:variational} and~\ref{app:energy}.
+
+\subsection{Sobolev Spaces and Weak Formulation}
+\label{subsec:p2_weak}
+
+Define the admissible Hilbert space incorporating the homogeneous PEC Dirichlet condition on $\Gamma_D$:
+\begin{equation}
+    V = H^1_{\Gamma_D}(\Omega) = \bigl\{ v \in H^1(\Omega) : v|_{\Gamma_D} = 0 \text{ in the trace sense} \bigr\}.
+    \label{eq:p2_space}
+\end{equation}
+Test functions $v \in V$ vanish on $\Gamma_D$ (eliminating the unknown normal flux on the metallic chassis) but remain completely unconstrained on the outer absorbing boundary $\Gamma_A$. Multiplying \eqref{eq:wave_pde} by $v \in V$, integrating over $\Omega$, and applying Green's first identity yields
+\[
+    \frac{1}{c^2}\iint_{\Omega} u_{tt}\,v\dd A
+    + \iint_{\Omega} \nabla u\cdot\nabla v\dd A
+    - \int_{\partial\Omega} \frac{\partial u}{\partial \nu}\,v\dd\sigma
+    = \iint_{\Omega} f(x,y,t)\,v\dd A.
+\]
+Using $v|_{\Gamma_D} = 0$ and substituting the Sommerfeld condition $\partial_\nu u = -\frac{1}{c}u_t$ on $\Gamma_A$ transforms the boundary integral into a positive boundary damping term:
+\[
+    -\int_{\Gamma_A} \frac{\partial u}{\partial\nu}\,v\dd\sigma = +\frac{1}{c}\int_{\Gamma_A} u_t\,v\dd\sigma.
+\]
+Consequently, the semi-variational formulation seeks $u : [0,T] \to V$ such that, for every $v \in V$ and a.e.\ $t \in (0,T)$,
+\begin{equation}
+    m(u_{tt}(t), v) + d(u_t(t), v) + a(u(t), v) = \ell(t; v),
+    \qquad u(0) = 0,\quad u_t(0) = 0,
+    \label{eq:p2_weak}
+\end{equation}
+where the three symmetric bilinear forms and time-dependent linear functional are defined by
+\begin{align}
+    m(w,v) &= \frac{1}{c^2}\iint_{\Omega} w\,v\dd A, &
+    d(w,v) &= \frac{1}{c}\int_{\Gamma_A} w\,v\dd\sigma, \label{eq:p2_md}\\
+    a(w,v) &= \iint_{\Omega} \nabla w\cdot\nabla v\dd A, &
+    \ell(t; v) &= \iint_{\Omega} f(x,y,t)\,v\dd A. \label{eq:p2_al}
+\end{align}
+In contrast to the heat equation weak form $(u_t,v) + a(u,v) = \ell(v)$, the hyperbolic adaptation replaces the first-order volume rate term with the inertial form $m(u_{tt}, v)$ and introduces the boundary radiation-damping form $d(u_t, v)$ on $\Gamma_A$.
+
+\subsection{Symmetry, Coercivity, and Continuous Energy Dissipation}
+\label{subsec:p2_energy}
+
+All three bilinear forms are symmetric and bounded on $V$: $m(\cdot,\cdot)$ is strictly positive definite on $L^2(\Omega)$, $d(\cdot,\cdot)$ is positive semidefinite on $V$ via the trace theorem, and $a(\cdot,\cdot)$ is coercive on $V$ by the Friedrichs--Poincar\'e inequality (since $\abs{\Gamma_D} > 0$ on the connected domain $\Omega$):
+\begin{equation}
+    \exists\, C_P > 0 \text{ such that } \norm{v}_{L^2(\Omega)} \le C_P \norm{\nabla v}_{L^2(\Omega)}
+    \implies a(v,v) \ge \frac{1}{1 + C_P^2}\norm{v}_{H^1(\Omega)}^2, \quad \forall v \in V.
+    \label{eq:p2_coercive}
+\end{equation}
+
+Defining the mathematical wave energy
+\begin{equation}
+    \mathcal{E}(t) := \frac{1}{2}m(u_t(t), u_t(t)) + \frac{1}{2}a(u(t), u(t))
+    = \frac{1}{2c^2}\norm{u_t(t)}_{L^2(\Omega)}^2 + \frac{1}{2}\norm{\nabla u(t)}_{L^2(\Omega)}^2,
+    \label{eq:cont_energy}
+\end{equation}
+and testing \eqref{eq:p2_weak} with $v = u_t(t)$ gives the exact continuous energy balance:
+\begin{equation}
+    \frac{\dd \mathcal{E}}{\dd t}(t)
+    = \ell(t; u_t(t)) - d(u_t(t), u_t(t))
+    = \iint_{\Omega} f\,u_t\dd A - \frac{1}{c}\int_{\Gamma_A} u_t^2\dd\sigma.
+    \label{eq:energy_balance}
+\end{equation}
+For the unforced system ($f \equiv 0$), $\frac{\dd \mathcal{E}}{\dd t} = -\frac{1}{c}\norm{u_t}_{L^2(\Gamma_A)}^2 \le 0$: energy is strictly non-increasing, with outward flux across $\Gamma_A$ modeling radiation escaping to infinity. Under standard data regularity assumptions ($f \in L^2(0,T; L^2(\Omega))$, $u_0 \in V$, $u_1 \in L^2(\Omega)$), Appendix~\ref{app:energy} derives the corresponding a~priori energy stability and uniqueness estimates via Gr\"onwall's lemma, while existence of a weak solution $u \in L^\infty(0,T; V)$ with $u_t \in L^\infty(0,T; L^2(\Omega))$ follows from the standard Faedo--Galerkin compactness and Lions--Magenes framework~\cite{evans2010pde,monk2003finite}.

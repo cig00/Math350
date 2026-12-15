@@ -1,0 +1,186 @@
+% =========================================================================
+% APPENDIX A: DETAILED DEMONSTRATIONS FOR PROBLEM 1
+% =========================================================================
+\section{Detailed Demonstrations and Full Tables for Problem~1}
+\label{app:p1_details}
+
+This appendix preserves the complete expanded algebraic steps for Problem~1, Part~I, the complete six-case multi-level FreeFEM++ convergence tables ($h = 1/8, 1/16, 1/32$), and supplementary solution and mesh visualizations across convection regimes.
+
+\subsection{Expanded Part~I Proofs (Bilinearity, Continuity, and Explicit Coercivity Bounds)}
+
+\paragraph{Bilinearity of $\mathcal{A}$ and Linearity of $\mathcal{F}$.}
+For any $u_1, u_2, u \in H^1(\Omega)$, $v_1, v_2, v \in \mathcal{T}$, and $\alpha, \beta \in \R$:
+\begin{align*}
+    \mathcal{A}(\alpha u_1 + \beta u_2, v)
+    &= \iint_{\Omega} \Bigl[(\alpha\nabla u_1 + \beta\nabla u_2)\cdot\nabla v
+       + c(\alpha u_1 + \beta u_2)(v_x + v_y)
+       + b(\alpha u_1 + \beta u_2)v\Bigr]\dd A \\
+    &= \alpha\iint_{\Omega} \bigl(\nabla u_1\cdot\nabla v + c u_1(v_x + v_y) + b u_1 v\bigr)\dd A \\
+    &\quad + \beta\iint_{\Omega} \bigl(\nabla u_2\cdot\nabla v + c u_2(v_x + v_y) + b u_2 v\bigr)\dd A
+     = \alpha\mathcal{A}(u_1,v) + \beta\mathcal{A}(u_2,v), \\
+    \mathcal{A}(u, \alpha v_1 + \beta v_2)
+    &= \iint_{\Omega} \Bigl[\nabla u\cdot(\alpha\nabla v_1 + \beta\nabla v_2)
+       + c\,u\bigl(\alpha(v_{1,x}+v_{1,y}) + \beta(v_{2,x}+v_{2,y})\bigr)
+       + b\,u(\alpha v_1 + \beta v_2)\Bigr]\dd A \\
+    &= \alpha\mathcal{A}(u,v_1) + \beta\mathcal{A}(u,v_2), \\
+    \mathcal{F}(\alpha v_1 + \beta v_2)
+    &= \iint_{\Omega} f(\alpha v_1 + \beta v_2)\dd A + \int_{\Gamma_N} s(\alpha v_1 + \beta v_2)\dd\sigma
+     = \alpha\mathcal{F}(v_1) + \beta\mathcal{F}(v_2).
+\end{align*}
+
+\paragraph{Continuity Constants.}
+Using $\abs{v_x + v_y} \le \sqrt{2}\,\abs{\nabla v}$ and Cauchy--Schwarz,
+\begin{align*}
+    \abs{\mathcal{A}(w,v)}
+    &\le \norm{\nabla w}_{L^2}\norm{\nabla v}_{L^2} + \sqrt{2}\abs{c}\norm{w}_{L^2}\norm{\nabla v}_{L^2} + \norm{b}_{L^\infty}\norm{w}_{L^2}\norm{v}_{L^2} \\
+    &\le \bigl(1 + \sqrt{2}\abs{c} + \norm{b}_{L^\infty}\bigr)\norm{w}_{H^1(\Omega)}\norm{v}_{H^1(\Omega)}.
+\end{align*}
+By the trace theorem $\norm{v}_{L^2(\Gamma_N)} \le C_{\mathrm{tr}}\norm{v}_{H^1(\Omega)}$, the homogenized functional satisfies
+\[
+    \abs{\widetilde{\mathcal{F}}(v)}
+    \le \Bigl(\norm{f}_{L^2(\Omega)} + C_{\mathrm{tr}}\norm{s}_{L^2(\Gamma_N)} + (1+\sqrt{2}\abs{c}+\norm{b}_{L^\infty})\norm{u_g}_{H^1(\Omega)}\Bigr)\norm{v}_{H^1(\Omega)}.
+\]
+
+\paragraph{Explicit Trace Bounds Along $[AB]$ and $[BC)$.}
+For $v \in C^1(\overline{\Omega})\cap\mathcal{T}$ (extended to $\mathcal{T}$ by density):
+\begin{enumerate}[leftmargin=*, label=(\roman*)]
+    \item Along each vertical line $x \in [0,1]$, $v(x,1) = 0$ on $[CD] \subset \Gamma_D$, hence $v(x,0) = -\int_0^1 v_y(x,y)\dd y$. Cauchy--Schwarz gives $v(x,0)^2 \le \int_0^1 v_y(x,y)^2\dd y$, and integrating over $x \in [0,1]$ yields $\int_{AB} v^2\dd x \le \iint_{\Omega_1} v_y^2\dd A \le \iint_{\Omega} v_y^2\dd A$.
+    \item Along each horizontal line $y \in [0,1)$, $[-1,1]\times\{y\} \subset \overline{\Omega}$ and $v(-1,y) = 0$ on $[EF] \subset \Gamma_D$, hence $v(1,y) = \int_{-1}^1 v_x(x,y)\dd x$. Cauchy--Schwarz over length $2$ yields $v(1,y)^2 \le 2\int_{-1}^1 v_x(x,y)^2\dd x$, and integrating over $y \in [0,1]$ yields $\int_{BC} v^2\dd y \le 2\iint_{\Omega} v_x^2\dd A$.
+\end{enumerate}
+
+\subsection{Complete Multi-Level Convergence Tables for Part~II(b)}
+
+Table~\ref{tab:app_p1_2b_full} records all three refinement levels ($h = 1/8, 1/16, 1/32$) for every value $c \in \{0, 0.125, 0.25, 0.5, 1, 2\}$, reproduced verbatim from \texttt{Problem1\_FreeFem/Part2b\_results.txt}.
+
+\begin{table}[H]
+\centering
+\caption{Complete Problem~1, Part~II(b) mesh-refinement results ($h = 1/8, 1/16, 1/32$) against the nested $h_{\mathrm{ref}} = 1/128$ ($N_v = 49{,}665$) reference mesh.}
+\label{tab:app_p1_2b_full}
+\scriptsize\setlength{\tabcolsep}{3.8pt}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 0$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.84\times 10^{-3}$ & $0.0837$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.35\times 10^{-3}$ & $0.0435$ & $1.85$ & $0.94$ \\
+                        & $1/32$ & $3201$ & $3.65\times 10^{-4}$ & $0.0223$ & $1.88$ & $0.96$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $231$  & $1.87\times 10^{-3}$ & $0.0463$ & --- & --- \\
+                        & $1/16$ & $893$  & $4.61\times 10^{-4}$ & $0.0200$ & $2.02$ & $1.21$ \\
+                        & $1/32$ & $3504$ & $1.14\times 10^{-4}$ & $0.00834$ & $2.02$ & $1.26$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 0.125$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.82\times 10^{-3}$ & $0.0827$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.35\times 10^{-3}$ & $0.0430$ & $1.84$ & $0.94$ \\
+                        & $1/32$ & $3201$ & $3.66\times 10^{-4}$ & $0.0221$ & $1.88$ & $0.96$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $237$  & $1.89\times 10^{-3}$ & $0.0453$ & --- & --- \\
+                        & $1/16$ & $890$  & $5.03\times 10^{-4}$ & $0.0208$ & $1.91$ & $1.12$ \\
+                        & $1/32$ & $3498$ & $1.12\times 10^{-4}$ & $0.00871$ & $2.17$ & $1.26$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{6pt}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 0.25$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.78\times 10^{-3}$ & $0.0821$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.34\times 10^{-3}$ & $0.0427$ & $1.84$ & $0.94$ \\
+                        & $1/32$ & $3201$ & $3.66\times 10^{-4}$ & $0.0219$ & $1.87$ & $0.96$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $222$  & $2.06\times 10^{-3}$ & $0.0486$ & --- & --- \\
+                        & $1/16$ & $842$  & $5.06\times 10^{-4}$ & $0.0219$ & $2.03$ & $1.15$ \\
+                        & $1/32$ & $3287$ & $1.26\times 10^{-4}$ & $0.00957$ & $2.01$ & $1.20$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 0.5$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.66\times 10^{-3}$ & $0.0823$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.32\times 10^{-3}$ & $0.0429$ & $1.82$ & $0.94$ \\
+                        & $1/32$ & $3201$ & $3.64\times 10^{-4}$ & $0.0221$ & $1.86$ & $0.96$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $219$  & $2.12\times 10^{-3}$ & $0.0503$ & --- & --- \\
+                        & $1/16$ & $819$  & $5.30\times 10^{-4}$ & $0.0228$ & $2.00$ & $1.14$ \\
+                        & $1/32$ & $3161$ & $1.28\times 10^{-4}$ & $0.00991$ & $2.05$ & $1.20$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{6pt}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 1$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.30\times 10^{-3}$ & $0.0886$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.25\times 10^{-3}$ & $0.0466$ & $1.78$ & $0.93$ \\
+                        & $1/32$ & $3201$ & $3.57\times 10^{-4}$ & $0.0242$ & $1.81$ & $0.95$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $213$  & $2.09\times 10^{-3}$ & $0.0570$ & --- & --- \\
+                        & $1/16$ & $798$  & $4.98\times 10^{-4}$ & $0.0254$ & $2.07$ & $1.17$ \\
+                        & $1/32$ & $3149$ & $1.23\times 10^{-4}$ & $0.0108$ & $2.02$ & $1.24$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{$c = 2$}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Alg & $h$ & $N_v$ & $L^2$ Err & $H^1$ Err & $p_{L^2}$ & $p_{H^1}$ \\
+\midrule
+\multirow{3}{*}{Struct} & $1/8$  & $225$  & $4.29\times 10^{-3}$ & $0.1187$ & --- & --- \\
+                        & $1/16$ & $833$  & $1.31\times 10^{-3}$ & $0.0636$ & $1.72$ & $0.90$ \\
+                        & $1/32$ & $3201$ & $3.89\times 10^{-4}$ & $0.0333$ & $1.75$ & $0.93$ \\
+\midrule
+\multirow{3}{*}{Adapt}  & $1/8$  & $262$  & $1.80\times 10^{-3}$ & $0.0653$ & --- & --- \\
+                        & $1/16$ & $1000$ & $4.57\times 10^{-4}$ & $0.0288$ & $1.97$ & $1.18$ \\
+                        & $1/32$ & $3960$ & $1.10\times 10^{-4}$ & $0.0116$ & $2.05$ & $1.32$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.55in, keepaspectratio]{../Figures/p1/StructV2_sol_c0_h32.pdf}
+    \caption{\texttt{StructV2}, $c=0$.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.55in, keepaspectratio]{../Figures/p1/AdaptV2_mesh_c05_h32.pdf}
+    \caption{Adapted mesh, $c=0.5$.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.55in, keepaspectratio]{../Figures/p1/AdaptV2_sol_c05_h32.pdf}
+    \caption{\texttt{AdaptV2}, $c=0.5$.}
+\end{subfigure}
+\caption{Supplementary Part~II(b) solutions and adapted meshes at $h = 1/32$ illustrating progressive boundary-layer steepening along $[EF]$ as $c$ increases.}
+\label{fig:app_p1_extra}
+\end{figure}

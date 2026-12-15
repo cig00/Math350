@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+
+% =========================================================================
+% PACKAGES
+% =========================================================================
+\ifdefined\XeTeXversion\else
+\usepackage[utf8]{inputenc}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{siunitx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+% =========================================================================
+% COLORS & STYLING
+% =========================================================================
+\definecolor{navy}{HTML}{162D50}
+\definecolor{navyblue}{RGB}{22,45,80}
+\definecolor{structblue}{HTML}{1D4ED8}
+\definecolor{adaptteal}{HTML}{0F766E}
+\definecolor{neumanncol}{HTML}{B45309}
+\definecolor{slateannot}{HTML}{4B5563}
+\definecolor{codegreen}{RGB}{25,110,65}
+\definecolor{codegray}{RGB}{100,100,100}
+\definecolor{codebackground}{RGB}{247,248,250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    citecolor=navy,
+    urlcolor=structblue,
+    pdftitle={Math 350 Final Project: Finite Element Modeling and Experimental Validation of Electromagnetic Chassis Emissions},
+    pdfauthor={Carlos Gerges}
+}
+
+\lstset{
+    language=Matlab,
+    backgroundcolor=\color{codebackground},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{navy}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{neumanncol},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=6pt,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!40},
+    showstringspaces=false,
+    tabsize=4,
+    columns=fullflexible
+}
+
+\captionsetup{font=small, labelfont=bf}
+\captionsetup[subfigure]{font=footnotesize, labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Math 350 --- Discrete Models for Differential Equations}
+\fancyhead[R]{\small Carlos Gerges}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+% =========================================================================
+% THEOREM ENVIRONMENTS & MACROS (compatible with preserved derivations)
+% =========================================================================
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Ez}{E_z}
+\newcommand{\dt}{\tau}
+\newcommand{\Gd}{\Gamma_D}
+\newcommand{\Ga}{\Gamma_A}
+\newcommand{\Keff}{K_{\mathrm{eff}}}
+\newcommand{\Ltwo}{L^2(\Omega)}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+
+\begin{document}
+
+% =========================================================================
+% TITLE PAGE
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1.2cm}
+    {\Large\scshape American University of Beirut\par}
+    \vspace{0.25cm}
+    {\large Department of Mathematics\par}
+    \vspace{1.4cm}
+    {\color{navy}\rule{\textwidth}{1.2pt}}
+    \vspace{0.65cm}
+
+    {\Large\bfseries Math 350: Discrete Models for Differential Equations\par}
+    \vspace{0.35cm}
+    {\huge\bfseries Final Project Submission\par}
+    \vspace{0.55cm}
+    {\large
+    \textbf{Problem 1:} Stationary Diffusion--Convection on a Non-Convex Polygonal Domain\\
+    (Variational Theory and Adaptive $\mathbb{P}_1$ Finite Elements in FreeFEM++)\\[8pt]
+    \textbf{Problem 2 (Adapted):} Time-Dependent 2D Electromagnetic Wave Propagation\\
+    in a Slotted Metallic Computer Chassis:\\
+    Mathematical Analysis, MATLAB $\mathbb{P}_1$/Newmark-$\beta$ Simulation,\\
+    and Physical RTL-SDR Experimental Validation\par}
+
+    \vspace{0.65cm}
+    {\color{navy}\rule{\textwidth}{1.2pt}}
+    \vfill
+
+    \begin{tabular}{rl}
+        \textbf{Author:} & Carlos Gerges \\[4pt]
+        \textbf{Instructor:} & Dr.\ Sophie Moufawad \\[4pt]
+        \textbf{Course:} & Math 350 --- Discrete Models for Differential Equations \\[4pt]
+        \textbf{Submission Date:} & December 15, 2026
+    \end{tabular}
+
+    \vfill
+    {\normalsize Fall Semester 2026--2027\par}
+\end{titlepage}
+
+% =========================================================================
+% ABSTRACT
+% =========================================================================
+\begin{abstract}
+This report presents the complete theoretical analysis, finite element implementation, numerical verification, and physical experimental validation for the Math~350 Final Project.
+
+In \textbf{Problem~1}, we analyze a mixed Dirichlet--Neumann stationary diffusion--convection--reaction boundary value problem on a non-convex polygonal domain $\Omega = \Omega_1 \cup \Omega_2$ containing two $225^\circ$ re-entrant corners. We establish bilinearity, prove symmetry holds if and only if $c = 0$, derive explicit direct coercivity bounds for $c \in (-1,2)$, and prove global unique solvability for all $c \in \R$ via integrating-factor symmetrization. FreeFEM++ $\mathbb{P}_1$ simulations verify optimal $\mathcal{O}(h^2)$ $L^2$ and $\mathcal{O}(h)$ $H^1$ convergence on a smooth manufactured test ($u = e^{-xy}$), and demonstrate that Hessian-based adaptive mesh refinement (\texttt{adaptmesh}) restores full second-order $L^2$ convergence ($p_{L^2} \in [2.01, 2.17]$) across convection sweeps $c \in [0, 2]$ where re-entrant corner singularities and outflow boundary layers degrade uniform-grid convergence.
+
+In \textbf{Problem~2 (Adapted)}, we extend the time-dependent finite element framework from parabolic heat diffusion to the second-order hyperbolic 2D $\mathrm{TM}_z$ electromagnetic wave equation modeling radio-frequency emissions escaping a slotted metallic desktop computer chassis into a truncated exterior domain with first-order Sommerfeld absorbing boundary conditions. We derive the semi-variational formulation, establish Friedrichs--Poincar\'e coercivity and continuous energy decay, assemble sparse $\mathbb{P}_1$ mass, boundary-damping, and stiffness matrices across three strictly nested conformal meshes ($N = 4{,}488 \to 17{,}675 \to 70{,}149$), and integrate in time using unconditionally stable Newmark average acceleration ($\beta = \frac{1}{4}$, $\gamma = \frac{1}{2}$) with a single AMD-reordered sparse Cholesky factorization. Method of Manufactured Solutions verification provides strong numerical evidence of expected second-order spatial ($p_{L^2} = 1.98$, $p_{H^1} = 1.00$) and temporal ($p_\tau = 2.00$) convergence. Three-grid Richardson analysis yields $p_{\mathrm{Rich}} = 1.82$ at $100\text{ MHz}$ and identifies pre-asymptotic coarse-grid phase dispersion at $1\text{ GHz}$.
+
+Finally, we construct a distributed physical laboratory coupling a controlled desktop computer (Intel Pentium Dual-Core E5300 @ $2.60\text{ GHz}$) with a fixed-gain RTL-SDR Blog~V3 receiver and vertical dipole antenna across six randomized distances ($r \in \{1, 2, 5, 10, 20, 30\}\text{ cm}$). Preliminary three-way (\textsc{PC-OFF}, \textsc{PC-Idle}, \textsc{PC-Active}) wideband screening ($50$--$1100\text{ MHz}$) and $0.5\text{ Hz}$ coherent lock-in demodulation separate reproducible CPU-modulated emissions at $66, 750,$ and $880\text{ MHz}$ from FM broadcast interference near $100\text{ MHz}$, reveal distinct microarchitectural emission signatures across four computational kernels, and enable quantitative comparison of a normalized relative field-amplitude proxy against frequency-matched MATLAB FEM predictions. Across all six distances referenced to $r_0 = 1\text{ cm}$, the above-cutoff $880\text{ MHz}$ band shows strong positive correlation with FEM $\abs{E_z}$ ($r = 0.861$, $\rho = 0.886$; $\mathrm{MAE} = 4.42\text{ dB}$, or $5.30\text{ dB}$ excluding the normalization point), whereas $66\text{ MHz}$ and $750\text{ MHz}$ depart markedly from the idealized open-space 2D slot decay in ways consistent with reactive near-field coupling, unmodeled cabling, and finite-room multipath interference. Discrepancies, small-sample ratio uncertainties, and physical model limitations are analyzed systematically, followed by a grounded literature review of electromagnetic side-channel research. All extended proofs, element derivations, and raw experimental protocols are preserved in Appendices~\ref{app:p1_details}--\ref{app:reproducibility}.
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% =========================================================================
+% MAIN REPORT SECTIONS
+% =========================================================================
+\input{sec01_problem1}
+\clearpage
+\input{sec02_p2_intro_model}
+\input{sec03_p2_variational}
+\input{sec04_p2_fem_newmark}
+\input{sec05_p2_impl_verif}
+\clearpage
+\input{sec06_exp_setup_results}
+\input{sec07_comparison_discussion}
+\input{sec08_future_sidechannel}
+\input{sec09_conclusion}
+
+% =========================================================================
+% REFERENCES
+% =========================================================================
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{../References/references}
+
+% =========================================================================
+% APPENDICES (ALL PRESERVED MATHEMATICAL & EXPERIMENTAL DEMONSTRATIONS)
+% =========================================================================
+\clearpage
+\appendix
+\part*{Appendices: Detailed Mathematical Derivations and Experimental Records}
+\addcontentsline{toc}{part}{Appendices: Detailed Mathematical Derivations and Experimental Records}
+
+\input{app_A_problem1}
+\clearpage
+\input{app_B_maxwell}
+\clearpage
+\input{app_C_bcs}
+\clearpage
+\input{app_D_variational}
+\clearpage
+\input{app_E_energy}
+\clearpage
+\input{app_F_fem_elements}
+\clearpage
+\input{app_G_quad_mesh}
+\clearpage
+\input{app_H_newmark}
+\clearpage
+\input{app_I_assembly_cholesky}
+\clearpage
+\input{app_J_eigenmodes}
+\clearpage
+\input{app_K_convergence}
+\clearpage
+\input{app_L_exp_protocol}
+\clearpage
+\input{app_M_exp_tables}
+\clearpage
+\input{app_N_reproducibility}
+
+\end{document}

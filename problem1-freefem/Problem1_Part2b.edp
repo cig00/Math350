@@ -1,0 +1,201 @@
+// =========================================================================
+// Math 350 - Problem 1, Part II(b): SolveStructV2 & SolveAdaptV2
+// Data: f = 1, b = 0, s = 0, g = 0
+// Tests: h = 1/8, 1/16, 1/32 and c = 0, 0.125, 0.25, 0.5, 1, 2
+// =========================================================================
+
+verbosity = 0;
+
+// -------------------------------------------------------------------------
+// Structured mesh builder for Omega = Omega1 U Omega2
+// Labels: 1=(FA], 2=[AB], 3=[BC) [Neumann]; 4=[CD], 5=[DE], 6=[EF] [Dirichlet]
+// -------------------------------------------------------------------------
+macro BuildStructMesh(Th, h)
+{
+    int n = int(1.0/h + 0.5);
+    int[int] labs1  = [2, 3, 4, 0];
+    int[int] labs2m = [0, 0, 0, 6];
+    int[int] labs2b = [0, 0, 0, 6];
+    int[int] labs2t = [0, 0, 0, 6];
+
+    mesh Th1   = square(n, n, [x,     y],     flags=0, label=labs1);
+    mesh Th2m  = square(n, n, [x - 1, y],     flags=0, label=labs2m);
+    mesh Th2b0 = square(n, n, [x - 1, y - 1], flags=0, label=labs2b);
+    mesh Th2b  = trunc(Th2b0, (y > x), label=1);
+    mesh Th2t0 = square(n, n, [x - 1, y + 1], flags=2, label=labs2t);
+    mesh Th2t  = trunc(Th2t0, (x + y < 1.0), label=5);
+
+    Th = Th1 + Th2m + Th2b + Th2t;
+    Th = change(Th, rmInternalEdges=true);
+} // EOM
+
+// -------------------------------------------------------------------------
+// Build fine reference mesh once (h_ref = 1/128, nested with 1/8, 1/16, 1/32)
+// Note: If you want faster runtime, change 1.0/128.0 to 1.0/64.0.
+// -------------------------------------------------------------------------
+real hRef = 1.0/128.0;
+mesh ThRef;
+BuildStructMesh(ThRef, hRef);
+fespace VhRef(ThRef, P1);
+VhRef uRef, vRef;
+
+// -------------------------------------------------------------------------
+// Algorithm 1: SolveStructV2 (takes h and cParam; compares against uRef)
+// -------------------------------------------------------------------------
+macro SolveStructV2(h, cParam, errL2, errH1, nVertices, savePlots, tag)
+{
+    mesh Th;
+    BuildStructMesh(Th, h);
+
+    fespace Vh(Th, P1);
+    Vh u, v;
+
+    solve DiffConvStruct2(u, v)
+        = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v)
+                    + cParam*u*(dx(v) + dy(v)))
+        - int2d(Th)(1.0*v)
+        + on(4, 5, 6, u = 0.0);
+
+    /* Exact interpolation onto nested fine mesh ThRef (Ch. 2, Sec. 3.5 Case 2) */
+    VhRef uInterp = u;
+    errL2 = sqrt(int2d(ThRef)((uRef - uInterp)^2));
+    errH1 = sqrt(int2d(ThRef)((uRef - uInterp)^2
+                              + (dx(uRef) - dx(uInterp))^2
+                              + (dy(uRef) - dy(uInterp))^2));
+    nVertices = Th.nv;
+
+    if (savePlots) {
+        plot(Th, wait=false, ps="StructV2_mesh_" + tag + ".eps",
+             cmm="SolveStructV2 Mesh (h=" + h + ", c=" + cParam + ")");
+        plot(u, fill=true, value=true, wait=false, ps="StructV2_sol_" + tag + ".eps",
+             cmm="SolveStructV2 Solution (h=" + h + ", c=" + cParam + ")");
+    }
+} // EOM
+
+// -------------------------------------------------------------------------
+// Algorithm 2: SolveAdaptV2 (takes h and cParam; adapts mesh + compares to uRef)
+// -------------------------------------------------------------------------
+macro SolveAdaptV2(h, cParam, errL2, errH1, nVertices, savePlots, tag)
+{
+    mesh Th;
+    BuildStructMesh(Th, h);
+
+    fespace Vh(Th, P1);
+    Vh u, v;
+
+    /* Step 1: Solve on initial structured mesh */
+    solve DiffConvInit2(u, v)
+        = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v)
+                    + cParam*u*(dx(v) + dy(v)))
+        - int2d(Th)(1.0*v)
+        + on(4, 5, 6, u = 0.0);
+
+    /* Step 2: Adapt mesh based on u */
+    mesh ThA = adaptmesh(Th, u, err=h^2, nbvx=100000);
+
+    /* Step 3: Re-solve on adapted mesh */
+    fespace VhA(ThA, P1);
+    VhA uA, vA;
+
+    solve DiffConvAdapt2(uA, vA)
+        = int2d(ThA)(dx(uA)*dx(vA) + dy(uA)*dy(vA)
+                     + cParam*uA*(dx(vA) + dy(vA)))
+        - int2d(ThA)(1.0*vA)
+        + on(4, 5, 6, uA = 0.0);
+
+    /* Interpolate adapted solution onto reference mesh ThRef */
+    VhRef uInterp = uA;
+    errL2 = sqrt(int2d(ThRef)((uRef - uInterp)^2));
+    errH1 = sqrt(int2d(ThRef)((uRef - uInterp)^2
+                              + (dx(uRef) - dx(uInterp))^2
+                              + (dy(uRef) - dy(uInterp))^2));
+    nVertices = ThA.nv;
+
+    if (savePlots) {
+        plot(ThA, wait=false, ps="AdaptV2_mesh_" + tag + ".eps",
+             cmm="SolveAdaptV2 Adapted Mesh (h_init=" + h + ", c=" + cParam + ")");
+        plot(uA, fill=true, value=true, wait=false, ps="AdaptV2_sol_" + tag + ".eps",
+             cmm="SolveAdaptV2 Solution (h_init=" + h + ", c=" + cParam + ")");
+    }
+} // EOM
+
+// -------------------------------------------------------------------------
+// Part II(b)(ii): Parameter sweep over c and h
+// -------------------------------------------------------------------------
+real[int] hList   = [1.0/8.0, 1.0/16.0, 1.0/32.0];
+real[int] cList   = [0.0, 0.125, 0.25, 0.5, 1.0, 2.0];
+string[int] cTags = ["c0", "c0125", "c025", "c05", "c1", "c2"];
+
+ofstream fout("Part2b_results.txt");
+
+for (int k = 0; k < cList.n; k++) {
+    real cVal = cList[k];
+
+    // Compute fine reference solution uRef for current cVal
+    solve DiffConvRef(uRef, vRef)
+        = int2d(ThRef)(dx(uRef)*dx(vRef) + dy(uRef)*dy(vRef)
+                       + cVal*uRef*(dx(vRef) + dy(vRef)))
+        - int2d(ThRef)(1.0*vRef)
+        + on(4, 5, 6, uRef = 0.0);
+
+    cout << "===============================================================" << endl;
+    cout << "c = " << cVal << "  (Reference mesh: h = " << hRef
+         << ", Nv = " << ThRef.nv << ")" << endl;
+    cout << "===============================================================" << endl;
+    fout << "===============================================================" << endl;
+    fout << "c = " << cVal << "  (Reference mesh: h = " << hRef
+         << ", Nv = " << ThRef.nv << ")" << endl;
+    fout << "===============================================================" << endl;
+
+    real[int] sL2(3), sH1(3), aL2(3), aH1(3);
+    int[int]  sNv(3), aNv(3);
+
+    // Export plots at h = 1/32 for representative cases c = 0, 0.5, 2
+    bool plotThisC = (k == 0 || k == 3 || k == 5);
+
+    cout << "--- SolveStructV2 ---" << endl;
+    cout << "h\t\tNv\tL2 Error\tH1 Error\tp(L2)\tp(H1)" << endl;
+    fout << "--- SolveStructV2 ---" << endl;
+    fout << "h\tNv\tL2_Error\tH1_Error\tp_L2\tp_H1" << endl;
+
+    for (int i = 0; i < 3; i++) {
+        bool doPlot = (plotThisC && i == 2);
+        SolveStructV2(hList[i], cVal, sL2[i], sH1[i], sNv[i], doPlot, cTags[k] + "_h32");
+        if (i == 0) {
+            cout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i] << "\t-\t-" << endl;
+            fout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i] << "\t-\t-" << endl;
+        } else {
+            real pL2 = log(sL2[i-1]/sL2[i]) / log(2.0);
+            real pH1 = log(sH1[i-1]/sH1[i]) / log(2.0);
+            cout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i]
+                 << "\t" << pL2 << "\t" << pH1 << endl;
+            fout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i]
+                 << "\t" << pL2 << "\t" << pH1 << endl;
+        }
+    }
+
+    cout << "--- SolveAdaptV2 ---" << endl;
+    cout << "h_init\t\tNv\tL2 Error\tH1 Error\tp(L2)\tp(H1)" << endl;
+    fout << "--- SolveAdaptV2 ---" << endl;
+    fout << "h_init\tNv\tL2_Error\tH1_Error\tp_L2\tp_H1" << endl;
+
+    for (int i = 0; i < 3; i++) {
+        bool doPlot = (plotThisC && i == 2);
+        SolveAdaptV2(hList[i], cVal, aL2[i], aH1[i], aNv[i], doPlot, cTags[k] + "_h32");
+        if (i == 0) {
+            cout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i] << "\t-\t-" << endl;
+            fout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i] << "\t-\t-" << endl;
+        } else {
+            real pL2 = log(aL2[i-1]/aL2[i]) / log(2.0);
+            real pH1 = log(aH1[i-1]/aH1[i]) / log(2.0);
+            cout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i]
+                 << "\t" << pL2 << "\t" << pH1 << endl;
+            fout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i]
+                 << "\t" << pL2 << "\t" << pH1 << endl;
+        }
+    }
+    cout << endl;
+    fout << endl;
+}
+
+cout << "Saved all tables to Part2b_results.txt" << endl;

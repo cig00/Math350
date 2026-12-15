@@ -1,0 +1,693 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Newmark-$\beta$ Derivation, SPD Proof, Discrete Energy, and Phase Dispersion}
+\label{app:newmark}
+
+\subsection{Motivation}
+
+The semi-discrete system is
+
+\begin{equation}
+    M\ddot V+C\dot V+KV=r(t).
+\end{equation}
+
+Unlike the original heat equation, the present
+system is second order in time.
+
+Although it can be rewritten as a first-order
+system and integrated using Backward Euler,
+Backward Euler introduces numerical amplitude
+dissipation.
+
+For an undamped harmonic oscillator,
+
+\begin{equation}
+    \ddot q+\omega^2q=0,
+\end{equation}
+
+the Backward Euler amplification magnitude is
+
+\begin{equation}
+    \abs{G(\omega\dt)}
+    =
+    \frac{1}
+    {\sqrt{1+(\omega\dt)^2}}
+    <
+    1.
+\end{equation}
+
+Consequently, oscillation amplitudes decrease
+artificially during numerical time integration.
+
+The Newmark average acceleration scheme is
+selected to avoid this artificial damping in
+the standard undamped linear problem
+\cite{newmark1959method}.
+
+% ---------------------------------------------------------
+
+\subsection{Newmark Parameters}
+
+The general Newmark method is defined by
+
+\begin{align}
+    V^{n+1}
+    &=
+    V^n
+    +
+    \dt\dot V^n
+    +
+    \dt^2
+    \left[
+        \left(\frac{1}{2}-\beta\right)\ddot V^n
+        +
+        \beta\ddot V^{n+1}
+    \right],
+    \label{app_eq:newmarkdisp}
+    \\
+    \dot V^{n+1}
+    &=
+    \dot V^n
+    +
+    \dt
+    \left[
+        (1-\gamma)\ddot V^n
+        +
+        \gamma\ddot V^{n+1}
+    \right].
+    \label{app_eq:newmarkvel}
+\end{align}
+
+The average acceleration method uses
+
+\begin{equation}
+    \boxed{
+        \beta=\frac{1}{4},
+        \qquad
+        \gamma=\frac{1}{2}.
+    }
+\end{equation}
+
+For linear systems with the appropriate positive
+mass and stiffness operators, this choice provides
+second-order temporal accuracy and unconditional
+stability under the standard assumptions.
+
+It does not introduce algorithmic amplitude
+damping in the undamped linear problem.
+
+However, it still introduces phase errors.
+
+% ---------------------------------------------------------
+
+\subsection{Predictor--Corrector Formulation}
+
+Define the displacement predictor
+
+\begin{equation}
+    \widetilde{V}^{n+1}
+    =
+    V^n+\dt\dot V^n
+    +
+    \left(
+        \frac{1}{2}-\beta
+    \right)
+    \dt^2\ddot V^n.
+\end{equation}
+
+Define the velocity predictor
+
+\begin{equation}
+    \widetilde{\dot V}^{n+1}
+    =
+    \dot V^n
+    +
+    (1-\gamma)\dt\ddot V^n.
+\end{equation}
+
+Equation~\eqref{app_eq:newmarkdisp} becomes
+
+\begin{equation}
+    V^{n+1}
+    =
+    \widetilde{V}^{n+1}
+    +
+    \beta\dt^2\ddot V^{n+1}.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \ddot V^{n+1}
+    =
+    \frac{1}{\beta\dt^2}
+    \left(
+        V^{n+1}
+        -
+        \widetilde{V}^{n+1}
+    \right).
+\end{equation}
+
+Similarly,
+
+\begin{equation}
+    \dot V^{n+1}
+    =
+    \widetilde{\dot V}^{n+1}
+    +
+    \frac{\gamma}{\beta\dt}
+    \left(
+        V^{n+1}
+        -
+        \widetilde{V}^{n+1}
+    \right).
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Effective Linear System}
+
+At time $t_{n+1}$, the governing equation is
+
+\begin{equation}
+    M\ddot V^{n+1}
+    +
+    C\dot V^{n+1}
+    +
+    KV^{n+1}
+    =
+    r^{n+1}.
+\end{equation}
+
+Substituting the predictor--corrector expressions,
+
+\begin{align}
+    &
+    \frac{M}{\beta\dt^2}
+    \left(
+        V^{n+1}-\widetilde V^{n+1}
+    \right)
+    \nonumber\\
+    &+
+    C
+    \left[
+        \widetilde{\dot V}^{n+1}
+        +
+        \frac{\gamma}{\beta\dt}
+        \left(
+            V^{n+1}-\widetilde V^{n+1}
+        \right)
+    \right]
+    \nonumber\\
+    &+
+    KV^{n+1}
+    =
+    r^{n+1}.
+\end{align}
+
+Collecting unknown terms,
+
+\begin{align}
+    &
+    \left(
+        \frac{1}{\beta\dt^2}M
+        +
+        \frac{\gamma}{\beta\dt}C
+        +
+        K
+    \right)
+    V^{n+1}
+    \nonumber\\
+    &=
+    r^{n+1}
+    +
+    \frac{1}{\beta\dt^2}
+    M\widetilde V^{n+1}
+    \nonumber\\
+    &\quad+
+    C
+    \left(
+        \frac{\gamma}{\beta\dt}
+        \widetilde V^{n+1}
+        -
+        \widetilde{\dot V}^{n+1}
+    \right).
+\end{align}
+
+Define the effective system matrix
+
+\begin{equation}
+    \Keff
+    =
+    \frac{1}{\beta\dt^2}M
+    +
+    \frac{\gamma}{\beta\dt}C
+    +
+    K.
+\end{equation}
+
+For the selected parameters,
+
+\begin{align}
+    \frac{1}{\beta\dt^2}
+    &=
+    \frac{4}{\dt^2},
+    \\
+    \frac{\gamma}{\beta\dt}
+    &=
+    \frac{2}{\dt}.
+\end{align}
+
+Therefore,
+
+\begin{equation}
+    \boxed{
+    \Keff
+    =
+    \frac{4}{\dt^2}M
+    +
+    \frac{2}{\dt}C
+    +
+    K
+    }.
+    \label{app_eq:keff}
+\end{equation}
+
+The effective displacement equation is
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+    \Keff V^{n+1}
+    &=
+    r^{n+1}
+    +
+    \frac{4}{\dt^2}
+    M\widetilde V^{n+1}
+    \\
+    &\quad+
+    C
+    \left(
+        \frac{2}{\dt}
+        \widetilde V^{n+1}
+        -
+        \widetilde{\dot V}^{n+1}
+    \right).
+\end{aligned}
+}
+\end{equation}
+
+After solving for $V^{n+1}$, update the acceleration:
+
+\begin{equation}
+    \boxed{
+    \ddot V^{n+1}
+    =
+    \frac{4}{\dt^2}
+    \left(
+        V^{n+1}-\widetilde V^{n+1}
+    \right)
+    }.
+\end{equation}
+
+Update the velocity:
+
+\begin{equation}
+    \boxed{
+    \dot V^{n+1}
+    =
+    \widetilde{\dot V}^{n+1}
+    +
+    \frac{\dt}{2}\ddot V^{n+1}
+    }.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Initial Acceleration}
+
+The initial acceleration must satisfy the
+semi-discrete governing equation:
+
+\begin{equation}
+    M\ddot V^0
+    +
+    C\dot V^0
+    +
+    KV^0
+    =
+    r^0.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \boxed{
+    \ddot V^0
+    =
+    M^{-1}
+    \left(
+        r^0-C\dot V^0-KV^0
+    \right)
+    }.
+\end{equation}
+
+In MATLAB, this should be evaluated using a linear
+solve rather than explicitly forming $M^{-1}$.
+
+For zero initial conditions and a forcing satisfying
+$r^0=0$, the initial acceleration is also zero.
+
+% ---------------------------------------------------------
+
+\subsection{Symmetric Positive Definite Proof}
+
+\begin{proposition}
+Assume that $M$ is symmetric positive definite
+and that $C$ and $K$ are symmetric positive
+semidefinite.
+
+For every $\dt>0$, the effective Newmark matrix
+
+\begin{equation}
+    \Keff
+    =
+    \frac{4}{\dt^2}M
+    +
+    \frac{2}{\dt}C
+    +
+    K
+\end{equation}
+
+is symmetric positive definite.
+\end{proposition}
+
+\begin{proof}
+
+Let $x\in\R^{N_1}$ be an arbitrary nonzero vector.
+
+Then
+
+\begin{equation}
+    x^T\Keff x
+    =
+    \frac{4}{\dt^2}x^TMx
+    +
+    \frac{2}{\dt}x^TCx
+    +
+    x^TKx.
+\end{equation}
+
+Since $M$ is positive definite,
+
+\begin{equation}
+    x^TMx>0.
+\end{equation}
+
+Since $C$ and $K$ are positive semidefinite,
+
+\begin{align}
+    x^TCx&\geq0,\\
+    x^TKx&\geq0.
+\end{align}
+
+Therefore,
+
+\begin{equation}
+    x^T\Keff x>0.
+\end{equation}
+
+Moreover, $\Keff$ is symmetric because it is a
+linear combination of symmetric matrices.
+
+Hence, $\Keff$ is symmetric positive definite.
+
+\end{proof}
+
+\begin{remark}
+Strict positive definiteness of the stiffness
+matrix is not required for this proof.
+
+The strictly positive mass contribution is
+sufficient when the remaining contributions
+are positive semidefinite.
+\end{remark}
+
+% ---------------------------------------------------------
+
+\subsection{Discrete Energy Identity}
+
+Define the semi-discrete mechanical-form energy
+
+\begin{equation}
+    \mathscr{E}_h(t)
+    =
+    \frac{1}{2}\dot V^TM\dot V
+    +
+    \frac{1}{2}V^TKV.
+\end{equation}
+
+Differentiating,
+
+\begin{equation}
+    \frac{\dd\mathscr{E}_h}{\dd t}
+    =
+    \dot V^TM\ddot V
+    +
+    \dot V^TKV.
+\end{equation}
+
+Using the semi-discrete equation,
+
+\begin{equation}
+    M\ddot V+KV=r-C\dot V,
+\end{equation}
+
+gives
+
+\begin{equation}
+    \boxed{
+    \frac{\dd\mathscr{E}_h}{\dd t}
+    =
+    \dot V^Tr
+    -
+    \dot V^TC\dot V
+    }.
+\end{equation}
+
+For an unforced system,
+
+\begin{equation}
+    \frac{\dd\mathscr{E}_h}{\dd t}
+    =
+    -\dot V^TC\dot V
+    \leq0.
+\end{equation}
+
+The Newmark average acceleration scheme also
+admits a discrete energy identity for the
+linear constant-matrix problem.
+
+Define
+
+\begin{align}
+    \overline{\dot V}
+    &=
+    \frac{\dot V^{n+1}+\dot V^n}{2},
+    \\
+    \overline V
+    &=
+    \frac{V^{n+1}+V^n}{2},
+    \\
+    \overline r
+    &=
+    \frac{r^{n+1}+r^n}{2}.
+\end{align}
+
+The average acceleration scheme satisfies
+
+\begin{equation}
+    V^{n+1}-V^n
+    =
+    \dt\overline{\dot V}.
+\end{equation}
+
+Averaging the equilibrium equations at the
+two successive time levels gives
+
+\begin{equation}
+    M\frac{\dot V^{n+1}-\dot V^n}{\dt}
+    +
+    C\overline{\dot V}
+    +
+    K\overline V
+    =
+    \overline r.
+\end{equation}
+
+Multiplying by $\dt\overline{\dot V}^{\,T}$ yields
+
+\begin{equation}
+    \boxed{
+    \mathscr{E}_h^{n+1}
+    -
+    \mathscr{E}_h^n
+    =
+    \dt\overline{\dot V}^{\,T}\overline r
+    -
+    \dt\overline{\dot V}^{\,T}
+    C\overline{\dot V}
+    }.
+\end{equation}
+
+Consequently, if $r=0$ and $C=0$,
+
+\begin{equation}
+    \mathscr{E}_h^{n+1}
+    =
+    \mathscr{E}_h^n.
+\end{equation}
+
+If $r=0$ and $C$ is positive semidefinite,
+
+\begin{equation}
+    \mathscr{E}_h^{n+1}
+    \leq
+    \mathscr{E}_h^n.
+\end{equation}
+
+These identities explain the desirable
+energy behavior of the selected method.
+
+% ---------------------------------------------------------
+
+\subsection{Numerical Phase Dispersion}
+
+Unconditional stability does not imply that
+the numerical solution is accurate for arbitrary
+time-step sizes.
+
+Consider the scalar oscillator
+
+\begin{equation}
+    \ddot q+\omega^2q=0.
+\end{equation}
+
+For the Newmark average acceleration scheme,
+the numerical phase angle per time step satisfies
+
+\begin{equation}
+    \theta
+    =
+    2\arctan
+    \left(
+        \frac{\omega\dt}{2}
+    \right).
+\end{equation}
+
+The numerical angular frequency is therefore
+
+\begin{equation}
+    \boxed{
+    \widetilde{\omega}
+    =
+    \frac{2}{\dt}
+    \arctan
+    \left(
+        \frac{\omega\dt}{2}
+    \right)
+    }.
+\end{equation}
+
+For small $\omega\dt$, the Taylor expansion is
+
+\begin{equation}
+    \widetilde{\omega}
+    =
+    \omega
+    -
+    \frac{\omega^3\dt^2}{12}
+    +
+    O(\dt^4).
+\end{equation}
+
+Thus,
+
+\begin{equation}
+    \widetilde{\omega}\neq\omega
+\end{equation}
+
+for a finite nonzero time step.
+
+Even though the numerical amplitude is preserved
+in the undamped oscillator, its phase is altered.
+
+Over many periods, this error can accumulate and
+significantly affect the predicted wave field.
+
+Near an electromagnetic cavity resonance,
+small frequency errors may also alter the
+predicted response amplitude.
+
+This is why the time step must be selected
+using accuracy considerations rather than
+stability alone \cite{wang1992}.
+
+% ---------------------------------------------------------
+
+\subsection{CFL Stability versus Accuracy}
+
+Explicit wave-equation schemes frequently require
+a Courant--Friedrichs--Lewy restriction of the form
+
+\begin{equation}
+    \dt
+    \leq
+    C_{\mathrm{CFL}}
+    \frac{h_{\min}}{c}.
+\end{equation}
+
+The exact constant depends on the spatial and
+temporal discretizations.
+
+The implicit Newmark average acceleration
+scheme removes this strict explicit stability
+restriction for the standard linear problem.
+
+However, spatial and temporal resolution must
+still be sufficient to resolve the wavelength
+and RF period.
+
+Define
+
+\begin{equation}
+    \lambda=\frac{c}{f_0}.
+\end{equation}
+
+A useful resolution measure is
+
+\begin{equation}
+    N_\lambda
+    =
+    \frac{\lambda}{h}.
+\end{equation}
+
+Similarly, the number of time steps per RF
+period is
+
+\begin{equation}
+    N_t
+    =
+    \frac{1}{f_0\dt}.
+\end{equation}
+
+Both measures should be assessed through
+convergence studies.
+
+There is no universal number of points per
+wavelength or steps per period that guarantees
+a prescribed accuracy for every geometry and
+frequency.
+
+% =========================================================
+% SECTION 5
+% =========================================================

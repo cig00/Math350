@@ -1,0 +1,14 @@
+[Unit]
+Description=EMLab Experiment Job Broker (Math 350 Laboratory)
+After=network.target
+
+[Service]
+Type=simple
+User=debian
+WorkingDirectory=/opt/emlab_broker
+ExecStart=/usr/bin/python3 -m uvicorn emlab_broker:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

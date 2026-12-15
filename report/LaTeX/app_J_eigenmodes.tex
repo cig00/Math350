@@ -1,0 +1,149 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Closed Rectangular Cavity Eigenmode Analysis}
+\label{app:eigenmodes}
+
+\subsection{Closed Rectangular Cavity Eigenmodes}
+
+Consider an ideal closed rectangular PEC cavity
+with dimensions
+
+\begin{equation}
+    L_x=0.45\ \mathrm{m},
+    \qquad
+    L_y=0.20\ \mathrm{m}.
+\end{equation}
+
+For time-harmonic oscillations, assume
+
+\begin{equation}
+    u(x,y,t)
+    =
+    \Phi(x,y)e^{i\omega t}.
+\end{equation}
+
+Substituting into the homogeneous wave equation,
+
+\begin{equation}
+    -\Delta\Phi
+    =
+    \frac{\omega^2}{c^2}\Phi.
+\end{equation}
+
+The boundary conditions are
+
+\begin{equation}
+    \Phi=0
+    \qquad
+    \text{on the closed cavity walls}.
+\end{equation}
+
+The separable eigenfunctions are
+
+\begin{equation}
+    \Phi_{mn}(x,y)
+    =
+    \sin
+    \left(
+        \frac{m\pi x}{L_x}
+    \right)
+    \sin
+    \left(
+        \frac{n\pi(y+L_y/2)}{L_y}
+    \right),
+\end{equation}
+
+where $m,n$ are positive integers.
+
+The corresponding eigenvalues are
+
+\begin{equation}
+    \lambda_{mn}
+    =
+    \left(
+        \frac{m\pi}{L_x}
+    \right)^2
+    +
+    \left(
+        \frac{n\pi}{L_y}
+    \right)^2.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \omega_{mn}
+    =
+    c\pi
+    \sqrt{
+        \left(\frac{m}{L_x}\right)^2
+        +
+        \left(\frac{n}{L_y}\right)^2
+    }.
+\end{equation}
+
+The resonant frequencies are
+
+\begin{equation}
+    \boxed{
+    f_{mn}
+    =
+    \frac{c}{2}
+    \sqrt{
+        \left(\frac{m}{L_x}\right)^2
+        +
+        \left(\frac{n}{L_y}\right)^2
+    }
+    }.
+\end{equation}
+
+Using the approximation
+$c=3\times10^8\ \mathrm{m/s}$,
+
+\begin{equation}
+    f_{11}
+    \approx
+    \SI{820.7}{\mega\hertz}.
+\end{equation}
+
+For the $(2,1)$ mode,
+
+\begin{equation}
+    f_{21}
+    \approx
+    \SI{1003.5}{\mega\hertz}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{ccc}
+\toprule
+Mode & Description & Frequency (MHz)\\
+\midrule
+$(1,1)$ & Fundamental scalar cavity mode & 820.7\\
+$(2,1)$ & Two-lobe longitudinal mode & 1003.5\\
+\bottomrule
+\end{tabular}
+
+\caption{Reference eigenfrequencies for the
+ideal closed rectangular cavity.}
+
+\end{table}
+
+\begin{remark}
+These formulas describe the ideal closed cavity.
+
+Introducing a ventilation aperture changes the
+boundary-value problem and produces radiation losses.
+
+Consequently, the resonances of the open chassis
+may be shifted and broadened relative to the
+closed-cavity eigenfrequencies.
+
+The frequency $\SI{1}{\giga\hertz}$ is therefore
+described as near a reference cavity resonance,
+not as an exactly verified resonance of the
+open chassis.
+\end{remark}
+
+% ---------------------------------------------------------

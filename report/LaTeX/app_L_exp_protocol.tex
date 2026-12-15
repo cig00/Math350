@@ -1,0 +1,81 @@
+% =========================================================================
+% APPENDIX L: EXPERIMENTAL MEASUREMENT PROTOCOL AND SIGNAL PROCESSING
+% =========================================================================
+\section{Experimental Measurement Protocol and Signal Processing}
+\label{app:exp_protocol}
+
+\subsection{Complex Baseband Representation and Acquisition Parameters}
+\label{app:subsec_iq}
+
+The RTL-SDR Blog V3 receiver (R860 tuner + RTL2832U 8-bit quadrature ADC) downconverts the RF passband centered at $f_c$ into a discrete-time complex baseband stream
+\begin{equation}
+    z[n] = I[n] + j\,Q[n], \qquad I[n], Q[n] \in [-1, +1],
+    \label{eq:app_iq}
+\end{equation}
+sampled at $f_s = 2.400\text{ MS/s}$ ($\Delta t_s = 416.7\text{ ns}$). Raw unsigned 8-bit ADC samples $u_I[n], u_Q[n] \in \{0,\dots,255\}$ are mapped linearly by \texttt{pyrtlsdr} via $I[n] = (u_I[n] - 127.5)/127.5$ (and identically for $Q[n]$).
+
+All quantitative validation acquisitions strictly enforce:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Fixed Manual Tuner Gain:} $G = 36.4\text{ dB}$ (selected from the $29$ discrete R860 gain steps $\{0.0, 0.9, \dots, 49.6\}\text{ dB}$) with RTL2832U internal digital AGC explicitly disabled (\path{set_agc_mode(False)}).
+    \item \textbf{ADC Saturation / Clipping Verification:} For every block of $B = 65{,}536$ complex samples, the clipping fraction
+    \[
+        \rho_{\mathrm{clip}} = \frac{1}{B}\sum_{n=0}^{B-1} \mathbf{1}\bigl(\abs{I[n]} \ge 0.985 \;\lor\; \abs{Q[n]} \ge 0.985\bigr)
+    \]
+    is recorded. Every spatial validation acquisition across $66, 750,$ and $880\text{ MHz}$ recorded $\rho_{\mathrm{clip}} = 0.000\%$. Note that absence of full-scale ADC clipping rules out digital saturation but does not independently guarantee the absence of all analog front-end nonlinearities (such as LNA/mixer intermodulation).
+    \item \textbf{Local Hardware Timestamping:} Rather than relying on cloud-server HTTP arrival times, each block $b$ is stamped immediately upon USB buffer return using both local UTC epoch nanoseconds ($t_{\mathrm{UTC}}[b]$) and the monotonic hardware performance counter ($t_{\mathrm{perf}}[b]$).
+\end{itemize}
+
+\subsection{Block Power Spectral Density and Clean-Subband Selection}
+\label{app:subsec_psd}
+
+Within each block $b$ of $B = 65{,}536$ samples, DC offset is removed ($z_0[n] = z[n] - \bar{z}$) and the Welch averaged power spectral density (50\% overlap, Hann window $w[n]$, $N_{\mathrm{FFT}} = 512$, bin spacing $\Delta f = f_s/N_{\mathrm{FFT}} = 4.6875\text{ kHz}$) is computed in decibels relative to full scale (dBFS):
+\begin{equation}
+    S_b[k] = 10\log_{10}\!\left(\frac{1}{K_{\mathrm{seg}} N_{\mathrm{FFT}} \sum_n w[n]^2}\sum_{m=0}^{K_{\mathrm{seg}}-1}\abs{\mathrm{FFT}\bigl(w\cdot z_{0,m}\bigr)[k]}^2 + 10^{-18}\right).
+    \label{eq:app_welch}
+\end{equation}
+To eliminate filter roll-off near the passband edges, residual DC leakage, and any sporadic narrowband external transmitters, the clean-subband bin mask $\mathcal{K}_{\mathrm{clean}}$ excludes the outermost $50$ bins on each edge, the central $7$ DC bins, and any bin whose temporal median exceeds the band median floor by more than $6\text{ dB}$. The uncalibrated linear received power observable for block $b$ is
+\begin{equation}
+    P_{\mathrm{lin}}[b] = \frac{1}{\abs{\mathcal{K}_{\mathrm{clean}}}}\sum_{k \in \mathcal{K}_{\mathrm{clean}}} 10^{S_b[k]/10}, \qquad
+    P_{\mathrm{dBFS}}[b] = \frac{1}{\abs{\mathcal{K}_{\mathrm{clean}}}}\sum_{k \in \mathcal{K}_{\mathrm{clean}}} S_b[k].
+    \label{eq:app_obs}
+\end{equation}
+
+\subsection{Non-Uniform Coherent Lock-In Demodulation at $f_{\mathrm{mod}} = 0.5\text{ Hz}$}
+\label{app:subsec_lockin}
+
+Because inline 4096-point high-resolution PSD updates occur every fourth block, the inter-block interval $\Delta t_b = t_{\mathrm{rel}}[b+1] - t_{\mathrm{rel}}[b]$ varies slightly around its median $\approx 45\text{ ms}$ ($\approx 22\text{ Hz}$ effective frame rate, providing $44\times$ oversampling of the $0.5\text{ Hz}$ CPU square wave). A standard uniform-grid FFT over long windows (e.g., $60\text{ s}$) smears narrow spectral lines across adjacent bins. We therefore extract the exact $0.5\text{ Hz}$ modulated power amplitude via non-uniform least-squares harmonic projection onto the true monotonic timestamps $t_b = t_{\mathrm{rel}}[b]$ within the active workload window:
+\begin{equation}
+    \min_{c_0, a, b} \sum_{t_b \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]}
+    \Bigl(P_{\mathrm{lin}}[b] - c_0 - a\cos(2\pi f_{\mathrm{mod}} t_b) - b\sin(2\pi f_{\mathrm{mod}} t_b)\Bigr)^2,
+    \qquad
+    \Delta P_{0.5} := \sqrt{\hat{a}^2 + \hat{b}^2}.
+    \label{eq:app_lockin}
+\end{equation}
+For a square wave alternating between $P_{\mathrm{IDLE}}$ and $P_{\mathrm{BUSY}} = P_{\mathrm{IDLE}} + \Delta P_{\mathrm{CPU}}$, the fundamental Fourier harmonic satisfies $\Delta P_{0.5} = \frac{2}{\pi}\Delta P_{\mathrm{CPU}}$; hence $\Delta P_{0.5}$ is strictly proportional to the true CPU-induced excess RF power $\Delta P_{\mathrm{CPU}}$, while stationary ambient noise and receiver thermal floor cancel identically in the zero-mean projection.
+
+Under the assumptions of stationary CPU source modulation depth, linear passive dipole response at fixed orientation and frequency, and linear receiver gain, the uncalibrated relative field-amplitude proxy is
+\begin{equation}
+    A_{\mathrm{exp}}(r) := \sqrt{\Delta P_{0.5}(r)}, \quad
+    R_{\mathrm{exp}}(r) := \frac{\bar{A}_{\mathrm{exp}}(r)}{\bar{A}_{\mathrm{exp}}(r_0)}, \quad
+    L_{\mathrm{dB}}(r) = 20\log_{10} R_{\mathrm{exp}}(r) = 10\log_{10}\!\left(\frac{\bar{A}_{\mathrm{exp}}(r)^2}{\bar{A}_{\mathrm{exp}}(r_0)^2}\right).
+    \label{eq:app_amp_norm}
+\end{equation}
+Notice the consistency of amplitude versus power decibel conversions: $20\log_{10}(\sqrt{\Delta P(r)/\Delta P(r_0)}) \equiv 10\log_{10}(\Delta P(r)/\Delta P(r_0))$. Statistical detectability of each repetition is quantified by the canonical dimensionless linear power-envelope lock-in SNR
+\[
+    \mathrm{SNR}_{0.5} := \frac{\Delta P_{0.5}}{\operatorname{median}_{f \in \mathcal{F}_{\mathrm{bg}}} \Delta P(f)},
+    \qquad
+    \mathrm{SNR}_{0.5,\mathrm{dB}} := 10\log_{10}(\mathrm{SNR}_{0.5}),
+\]
+where $\mathcal{F}_{\mathrm{bg}} = [0.25, 3.0]\text{ Hz} \setminus \bigcup_{k\in\{1,3,5\}} [0.5k - 0.12,\; 0.5k + 0.12]\text{ Hz}$. Measurements with $\mathrm{SNR}_{0.5} < 3.0$ ($4.77\text{ dB}$) are flagged as below the reliable detection threshold and never logarithmically forced onto invalid background-subtracted values.
+
+\subsection{Small-Sample Ratio Uncertainty Propagation}
+\label{app:subsec_ratio_ci}
+
+Because every normalized ratio $R_{\mathrm{exp}}(r) = \bar{A}_{\mathrm{exp}}(r)/\bar{A}_{\mathrm{exp}}(r_0)$ ($r \neq r_0$) depends on two independent small-sample means (with sample sizes $n_r, n_0 \in \{3, 5\}$ and sample standard deviations $s_r, s_0$), propagating repeatability uncertainty from both numerator and denominator on the natural-log scale yields strictly positive linear confidence bounds and symmetric decibel confidence intervals:
+\[
+    v_r = \frac{s_r^2}{n_r \bar{A}_r^2}, \qquad
+    v_0 = \frac{s_0^2}{n_0 \bar{A}_0^2}, \qquad
+    \nu_{\mathrm{eff}} = \frac{(v_r + v_0)^2}{\frac{v_r^2}{n_r - 1} + \frac{v_0^2}{n_0 - 1}}, \qquad
+    h_{\ln} = t_{0.975,\,\nu_{\mathrm{eff}}}\sqrt{v_r + v_0},
+\]
+producing $95\%$ ratio confidence intervals $[R e^{-h_{\ln}},\, R e^{+h_{\ln}}]$ in linear amplitude ratio and $L_{\mathrm{dB}}(r) \pm \frac{20}{\ln 10} h_{\ln}$ in decibels. At $r = r_0$, $R_{\mathrm{exp}}(r_0) \equiv 1$ ($0.00\text{ dB}$) by definition, and the unnormalized one-sample repeatability CI of $\bar{A}_{\mathrm{exp}}(r_0)$ is reported separately. Because every $r \neq r_0$ shares the same denominator $\bar{A}_{\mathrm{exp}}(r_0)$, the normalized points exhibit positive statistical covariance; these intervals quantify short-term repeatability uncertainty only and exclude systematic errors such as manual positioning tolerance or environmental scattering.

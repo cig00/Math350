@@ -1,0 +1,360 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Functional Analysis, Sobolev Spaces, and Weak Formulation Proofs}
+\label{app:variational}
+
+\subsection{Strong Formulation}
+
+The complete initial-boundary-value problem is
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+    \frac{1}{c^2}u_{tt}-\Delta u
+    &=
+    f
+    &&\text{in }\Omega\times(0,T],
+    \\
+    u
+    &=
+    g
+    &&\text{on }\Gamma_D\times(0,T],
+    \\
+    \partial_nu+\frac{1}{c}u_t
+    &=
+    s
+    &&\text{on }\Gamma_A\times(0,T],
+    \\
+    u(\cdot,0)
+    &=
+    u_0
+    &&\text{in }\Omega,
+    \\
+    u_t(\cdot,0)
+    &=
+    v_0
+    &&\text{in }\Omega.
+\end{aligned}
+}
+\label{app_eq:strong}
+\end{equation}
+
+For the electromagnetic chassis problem,
+
+\begin{equation}
+    g=s=u_0=v_0=0.
+\end{equation}
+
+The domain is understood as the dielectric region
+with the metallic wall segments removed.
+
+The two faces of the idealized PEC walls are assigned
+the homogeneous electric-field boundary condition.
+
+% ---------------------------------------------------------
+
+\subsection{Sobolev Spaces}
+
+The standard Sobolev space is
+
+\begin{equation}
+    H^1(\Omega)
+    =
+    \left\{
+        w\in L^2(\Omega):
+        \nabla w\in L^2(\Omega)^2
+    \right\}.
+\end{equation}
+
+Its norm is
+
+\begin{equation}
+    \norm{w}_{H^1(\Omega)}
+    =
+    \left(
+        \norm{w}_{L^2(\Omega)}^2
+        +
+        \norm{\nabla w}_{L^2(\Omega)}^2
+    \right)^{1/2}.
+\end{equation}
+
+Define the admissible trial space
+
+\begin{equation}
+    \mathcal{U}_{\mathrm{ad}}(t)
+    =
+    \left\{
+        w\in H^1(\Omega):
+        w|_{\Gamma_D}=g(\cdot,t)
+    \right\}.
+\end{equation}
+
+Define the test space
+
+\begin{equation}
+    \mathcal{V}
+    =
+    H^1_{\Gamma_D}(\Omega)
+    =
+    \left\{
+        v\in H^1(\Omega):
+        v|_{\Gamma_D}=0
+    \right\}.
+\end{equation}
+
+The boundary conditions are interpreted in the
+appropriate trace sense.
+
+For idealized slit geometries, the trace and
+Poincar\'e assumptions must be understood using
+a suitable piecewise-Lipschitz or equivalent
+variational-domain description.
+
+Because the PEC condition is homogeneous,
+
+\begin{equation}
+    \mathcal{U}_{\mathrm{ad}}(t)
+    =
+    \mathcal{V}.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Derivation of the Weak Formulation}
+
+Multiply the governing equation by an arbitrary
+test function $v\in\mathcal{V}$:
+
+\begin{equation}
+    \frac{1}{c^2}u_{tt}v
+    -
+    (\Delta u)v
+    =
+    fv.
+\end{equation}
+
+Integrating over $\Omega$,
+
+\begin{equation}
+    \frac{1}{c^2}
+    \int_\Omega u_{tt}v\,\dd A
+    -
+    \int_\Omega(\Delta u)v\,\dd A
+    =
+    \int_\Omega fv\,\dd A.
+\end{equation}
+
+Green's first identity gives
+
+\begin{equation}
+    -\int_\Omega(\Delta u)v\,\dd A
+    =
+    \int_\Omega\nabla u\cdot\nabla v\,\dd A
+    -
+    \int_{\partial\Omega}
+        \partial_nu\,v\,\dd\sigma.
+\end{equation}
+
+The boundary is decomposed into
+
+\begin{equation}
+    \partial\Omega
+    =
+    \Gamma_D\cup\Gamma_A,
+\end{equation}
+
+up to endpoints and the appropriate treatment
+of the slit faces.
+
+Consequently,
+
+\begin{align}
+    &-\int_{\partial\Omega}
+        \partial_nu\,v\,\dd\sigma
+    \nonumber\\
+    &=
+    -\int_{\Gamma_D}
+        \partial_nu\,v\,\dd\sigma
+    -
+    \int_{\Gamma_A}
+        \partial_nu\,v\,\dd\sigma.
+\end{align}
+
+On $\Gamma_D$, test functions satisfy $v=0$.
+Therefore,
+
+\begin{equation}
+    \int_{\Gamma_D}
+    \partial_nu\,v\,\dd\sigma
+    =
+    0.
+\end{equation}
+
+On $\Gamma_A$, the Sommerfeld condition gives
+
+\begin{equation}
+    \partial_nu
+    =
+    s-\frac{1}{c}u_t.
+\end{equation}
+
+Substituting,
+
+\begin{align}
+    -\int_{\Gamma_A}
+        \partial_nu\,v\,\dd\sigma
+    &=
+    -\int_{\Gamma_A}
+        \left(
+            s-\frac{1}{c}u_t
+        \right)v\,\dd\sigma
+    \\
+    &=
+    -\int_{\Gamma_A}sv\,\dd\sigma
+    +
+    \frac{1}{c}
+    \int_{\Gamma_A}u_tv\,\dd\sigma.
+\end{align}
+
+The final weak formulation is
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+    &\frac{1}{c^2}
+    \int_\Omega u_{tt}v\,\dd A
+    +
+    \frac{1}{c}
+    \int_{\Gamma_A}u_tv\,\dd\sigma
+    \\
+    &\qquad+
+    \int_\Omega
+    \nabla u\cdot\nabla v\,\dd A
+    =
+    \int_\Omega fv\,\dd A
+    +
+    \int_{\Gamma_A}sv\,\dd\sigma,
+    \\
+    &\hspace{5cm}
+    \forall v\in\mathcal{V}.
+\end{aligned}
+}
+\label{app_eq:weak}
+\end{equation}
+
+The weak formulation reduces the spatial derivative
+requirements from second derivatives to first
+derivatives.
+
+This makes continuous piecewise-linear finite
+elements suitable for the approximation.
+
+% ---------------------------------------------------------
+
+\subsection{Bilinear Forms and Linear Functional}
+
+Define the mass bilinear form
+
+\begin{equation}
+    m(w,v)
+    =
+    \frac{1}{c^2}
+    \int_\Omega wv\,\dd A.
+\end{equation}
+
+Define the stiffness bilinear form
+
+\begin{equation}
+    a(w,v)
+    =
+    \int_\Omega
+    \nabla w\cdot\nabla v\,\dd A.
+\end{equation}
+
+Define the damping bilinear form
+
+\begin{equation}
+    d(w,v)
+    =
+    \frac{1}{c}
+    \int_{\Gamma_A}wv\,\dd\sigma.
+\end{equation}
+
+Define the forcing functional
+
+\begin{equation}
+    \ell(v;t)
+    =
+    \int_\Omega f(\cdot,t)v\,\dd A
+    +
+    \int_{\Gamma_A}s(\cdot,t)v\,\dd\sigma.
+\end{equation}
+
+The weak problem can now be written compactly as
+
+\begin{equation}
+    \boxed{
+    m(u_{tt},v)
+    +
+    d(u_t,v)
+    +
+    a(u,v)
+    =
+    \ell(v;t)
+    }
+\end{equation}
+
+for all $v\in\mathcal{V}$.
+
+% ---------------------------------------------------------
+
+\subsection{Symmetry and Positive Definiteness}
+
+The stiffness form is symmetric because
+
+\begin{align}
+    a(w,v)
+    &=
+    \int_\Omega
+    \nabla w\cdot\nabla v\,\dd A
+    \\
+    &=
+    \int_\Omega
+    \nabla v\cdot\nabla w\,\dd A
+    \\
+    &=
+    a(v,w).
+\end{align}
+
+Similarly,
+
+\begin{align}
+    m(w,v)&=m(v,w),\\
+    d(w,v)&=d(v,w).
+\end{align}
+
+For any nonzero $v\in L^2(\Omega)$,
+
+\begin{equation}
+    m(v,v)
+    =
+    \frac{1}{c^2}
+    \norm{v}_{L^2(\Omega)}^2
+    >
+    0.
+\end{equation}
+
+The damping form is positive semidefinite:
+
+\begin{equation}
+    d(v,v)
+    =
+    \frac{1}{c}
+    \norm{v}_{L^2(\Gamma_A)}^2
+    \geq 0.
+\end{equation}
+
+It need not be strictly positive for every nonzero
+function because functions supported in the domain
+interior may have zero trace on $\Gamma_A$.
+
+% ---------------------------------------------------------

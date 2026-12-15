@@ -1,0 +1,1326 @@
+{
+  "capture_id": "dist_10cm_66MHz_long60s",
+  "distance_cm": 10.0,
+  "rep_index": 99,
+  "notes": "spatial_long60s_r=10.0cm_f=66.0MHz",
+  "config": {
+    "center_freq_hz": 66000000.0,
+    "sample_rate_hz": 2400000.0,
+    "gain_db": 36.4,
+    "workload_duration_s": 60.0,
+    "pre_quiet_s": 3.0,
+    "modulation_hz": 0.5,
+    "kernel": "mixed",
+    "threads": 2
+  },
+  "local_npz": "experiment/data/raw/dist_10cm_66MHz_long60s.npz",
+  "local_sdr_json": "experiment/data/metadata/dist_10cm_66MHz_long60s.json",
+  "sdr_job": {
+    "job_id": "win10-sdr-1c5e9a7fd0",
+    "operation": "sdr_capture",
+    "target_agent_id": "win10-sdr",
+    "status": "completed",
+    "created_at": "2026-12-15T21:38:56.782630+00:00",
+    "assigned_at": "2026-12-15T21:38:57.325951+00:00",
+    "completed_at": "2026-12-15T21:40:20.997308+00:00",
+    "agent_id": "win10-sdr",
+    "result": {
+      "request_id": "win10-sdr-1c5e9a7fd0",
+      "operation": "sdr_capture",
+      "status": "ok",
+      "stdout": "Captured 1465 blocks (72.51s) clip=0.0000 drops=781 -> dist_10cm_66MHz_long60s.npz",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T21:38:58.728303+00:00",
+      "completion_timestamp": "2026-12-15T21:40:21.665463+00:00",
+      "duration_ms": 82949.39309999972,
+      "data": {
+        "capture_id": "dist_10cm_66MHz_long60s",
+        "job_id": "win10-sdr-1c5e9a7fd0",
+        "tag": "d=10.0cm_rep=99_mixed",
+        "is_hardware": true,
+        "device": "Genuine RTL-SDR Blog V3 (Manual Gain 36.4 dB, AGC OFF)",
+        "center_freq_hz": 66000000.0,
+        "sample_rate_hz": 2400000.0,
+        "requested_gain_db": 36.4,
+        "actual_gain_db": 36.4,
+        "agc_enabled": false,
+        "block_size": 65536,
+        "n_blocks": 1465,
+        "expected_block_dt_s": 0.027306666666666667,
+        "actual_duration_s": 72.5134528,
+        "effective_frame_rate_hz": 20.20314773922888,
+        "t_start_utc_ns": 1797370740764602300,
+        "t_end_utc_ns": 1797370813277279000,
+        "max_clip_frac": 0.0,
+        "mean_clip_frac": 0.0,
+        "suspected_dropped_blocks": 781,
+        "mean_block_power_dbfs": -25.76402473449707,
+        "std_block_power_dbfs": 0.722079873085022,
+        "median_noise_floor_dbfs": -61.53179931640625,
+        "peak_psd_dbfs": -44.819942474365234,
+        "peak_psd_freq_hz": 66283593.75,
+        "raw_iq_burst_len": 262144,
+        "clock_sync_before": {
+          "ok": true,
+          "best_rtt_ms": 353.4274,
+          "best_offset_ms": 1014.119208,
+          "uncertainty_ms": 176.7137,
+          "median_offset_ms": 1014.019015,
+          "trials": 5
+        },
+        "clock_sync_after": {
+          "ok": true,
+          "best_rtt_ms": 394.6619,
+          "best_offset_ms": 1029.988051,
+          "uncertainty_ms": 197.33095,
+          "median_offset_ms": 1029.988051,
+          "trials": 3
+        },
+        "artifact_npz": "dist_10cm_66MHz_long60s.npz",
+        "artifact_json": "dist_10cm_66MHz_long60s.json",
+        "size_bytes": 2901513
+      },
+      "raw": {}
+    },
+    "error_msg": ""
+  },
+  "workload_start": {
+    "job_id": "winxp-lab-ecdb16eeb0",
+    "operation": "start_workload",
+    "target_agent_id": "winxp-lab",
+    "status": "completed",
+    "created_at": "2026-12-15T21:39:01.938806+00:00",
+    "assigned_at": "2026-12-15T21:39:02.276076+00:00",
+    "completed_at": "2026-12-15T21:39:02.807859+00:00",
+    "agent_id": "winxp-lab",
+    "result": {
+      "request_id": "winxp-lab-ecdb16eeb0",
+      "operation": "start_workload",
+      "status": "ok",
+      "stdout": "Workload started: dist_10cm_66MHz_long60s",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T21:39:03.024Z",
+      "completion_timestamp": "2026-12-15T21:39:03.024Z",
+      "duration_ms": 0.501762,
+      "data": {
+        "busy_ms": 1000,
+        "duration_ms": 60000,
+        "duty_cycle": 0.5,
+        "experiment_id": "dist_10cm_66MHz_long60s",
+        "idle_ms": 1000,
+        "kernel": "mixed",
+        "mode": "modulated",
+        "modulation_hz": 0.5,
+        "start_utc": "2026-12-15T21:39:03.024Z",
+        "threads": 2
+      },
+      "raw": {
+        "completion_timestamp": "2026-12-15T21:39:03.024Z",
+        "data": {
+          "busy_ms": 1000,
+          "duration_ms": 60000,
+          "duty_cycle": 0.5,
+          "experiment_id": "dist_10cm_66MHz_long60s",
+          "idle_ms": 1000,
+          "kernel": "mixed",
+          "mode": "modulated",
+          "modulation_hz": 0.5,
+          "start_utc": "2026-12-15T21:39:03.024Z",
+          "threads": 2
+        },
+        "duration_ms": 0.501762,
+        "exit_code": 0,
+        "operation": "start_workload",
+        "request_id": "winxp-lab-ecdb16eeb0",
+        "start_timestamp": "2026-12-15T21:39:03.024Z",
+        "status": "ok",
+        "stderr": "",
+        "stdout": "Workload started: dist_10cm_66MHz_long60s"
+      }
+    },
+    "error_msg": ""
+  },
+  "workload_final": {
+    "job_id": "winxp-lab-7771670fa5",
+    "operation": "get_workload_status",
+    "target_agent_id": "winxp-lab",
+    "status": "completed",
+    "created_at": "2026-12-15T21:40:21.089599+00:00",
+    "assigned_at": "2026-12-15T21:40:21.637760+00:00",
+    "completed_at": "2026-12-15T21:40:22.157304+00:00",
+    "agent_id": "winxp-lab",
+    "result": {
+      "request_id": "winxp-lab-7771670fa5",
+      "operation": "get_workload_status",
+      "status": "ok",
+      "stdout": "COMPLETED: dist_10cm_66MHz_long60s (60.00s, 61 transitions)",
+      "stderr": "",
+      "exit_code": 0,
+      "start_timestamp": "2026-12-15T21:40:22.381Z",
+      "completion_timestamp": "2026-12-15T21:40:22.381Z",
+      "duration_ms": 3.04011,
+      "data": {
+        "busy_ms": 1000,
+        "current_phase": "NONE",
+        "duration_ms": 60000,
+        "duty_cycle": 0.5,
+        "elapsed_ms": 60000.2,
+        "end_utc": "2026-12-15T21:40:03.029Z",
+        "experiment_id": "dist_10cm_66MHz_long60s",
+        "idle_ms": 1000,
+        "kernel": "mixed",
+        "mode": "modulated",
+        "modulation_hz": 0.5,
+        "progress_percent": 100,
+        "running": false,
+        "saved_csv_file": "workload_dist_10cm_66MHz_long60s.csv",
+        "saved_json_file": "workload_dist_10cm_66MHz_long60s.json",
+        "start_utc": "2026-12-15T21:39:03.024Z",
+        "state": "completed",
+        "tag": "spatial_long60s_r=10.0cm_f=66.0MHz",
+        "threads": 2,
+        "total_work_chunks": 5916835,
+        "transition_count": 61,
+        "transitions": [
+          {
+            "actual_ms": 0.0192985,
+            "jitter_us": 19,
+            "phase": "BUSY",
+            "seq": 0,
+            "target_ms": 0,
+            "total_chunks": 0,
+            "utc_timestamp": "2026-12-15T21:39:03.024Z"
+          },
+          {
+            "actual_ms": 1000.45,
+            "jitter_us": 454,
+            "phase": "IDLE",
+            "seq": 1,
+            "target_ms": 1000,
+            "total_chunks": 193004,
+            "utc_timestamp": "2026-12-15T21:39:04.029Z"
+          },
+          {
+            "actual_ms": 2000.01,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 2,
+            "target_ms": 2000,
+            "total_chunks": 193004,
+            "utc_timestamp": "2026-12-15T21:39:05.028Z"
+          },
+          {
+            "actual_ms": 3031.55,
+            "jitter_us": 31546,
+            "phase": "IDLE",
+            "seq": 3,
+            "target_ms": 3000,
+            "total_chunks": 393016,
+            "utc_timestamp": "2026-12-15T21:39:06.060Z"
+          },
+          {
+            "actual_ms": 4000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 4,
+            "target_ms": 4000,
+            "total_chunks": 393018,
+            "utc_timestamp": "2026-12-15T21:39:07.028Z"
+          },
+          {
+            "actual_ms": 5017.02,
+            "jitter_us": 17015,
+            "phase": "IDLE",
+            "seq": 5,
+            "target_ms": 5000,
+            "total_chunks": 589053,
+            "utc_timestamp": "2026-12-15T21:39:08.045Z"
+          },
+          {
+            "actual_ms": 6000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 6,
+            "target_ms": 6000,
+            "total_chunks": 589054,
+            "utc_timestamp": "2026-12-15T21:39:09.028Z"
+          },
+          {
+            "actual_ms": 7031.73,
+            "jitter_us": 31729,
+            "phase": "IDLE",
+            "seq": 7,
+            "target_ms": 7000,
+            "total_chunks": 790186,
+            "utc_timestamp": "2026-12-15T21:39:10.060Z"
+          },
+          {
+            "actual_ms": 8000.01,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 8,
+            "target_ms": 8000,
+            "total_chunks": 790188,
+            "utc_timestamp": "2026-12-15T21:39:11.028Z"
+          },
+          {
+            "actual_ms": 9031.82,
+            "jitter_us": 31820,
+            "phase": "IDLE",
+            "seq": 9,
+            "target_ms": 9000,
+            "total_chunks": 990289,
+            "utc_timestamp": "2026-12-15T21:39:12.060Z"
+          },
+          {
+            "actual_ms": 10000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 10,
+            "target_ms": 10000,
+            "total_chunks": 990291,
+            "utc_timestamp": "2026-12-15T21:39:13.028Z"
+          },
+          {
+            "actual_ms": 11031.9,
+            "jitter_us": 31911,
+            "phase": "IDLE",
+            "seq": 11,
+            "target_ms": 11000,
+            "total_chunks": 1188976,
+            "utc_timestamp": "2026-12-15T21:39:14.060Z"
+          },
+          {
+            "actual_ms": 12000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 12,
+            "target_ms": 12000,
+            "total_chunks": 1188978,
+            "utc_timestamp": "2026-12-15T21:39:15.028Z"
+          },
+          {
+            "actual_ms": 13000,
+            "jitter_us": 1,
+            "phase": "IDLE",
+            "seq": 13,
+            "target_ms": 13000,
+            "total_chunks": 1383684,
+            "utc_timestamp": "2026-12-15T21:39:16.028Z"
+          },
+          {
+            "actual_ms": 14000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 14,
+            "target_ms": 14000,
+            "total_chunks": 1383686,
+            "utc_timestamp": "2026-12-15T21:39:17.028Z"
+          },
+          {
+            "actual_ms": 15000.1,
+            "jitter_us": 92,
+            "phase": "IDLE",
+            "seq": 15,
+            "target_ms": 15000,
+            "total_chunks": 1577557,
+            "utc_timestamp": "2026-12-15T21:39:18.029Z"
+          },
+          {
+            "actual_ms": 16000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 16,
+            "target_ms": 16000,
+            "total_chunks": 1577558,
+            "utc_timestamp": "2026-12-15T21:39:19.028Z"
+          },
+          {
+            "actual_ms": 17003.6,
+            "jitter_us": 3613,
+            "phase": "IDLE",
+            "seq": 17,
+            "target_ms": 17000,
+            "total_chunks": 1774263,
+            "utc_timestamp": "2026-12-15T21:39:20.032Z"
+          },
+          {
+            "actual_ms": 18000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 18,
+            "target_ms": 18000,
+            "total_chunks": 1774265,
+            "utc_timestamp": "2026-12-15T21:39:21.028Z"
+          },
+          {
+            "actual_ms": 19002.3,
+            "jitter_us": 2275,
+            "phase": "IDLE",
+            "seq": 19,
+            "target_ms": 19000,
+            "total_chunks": 1969696,
+            "utc_timestamp": "2026-12-15T21:39:22.031Z"
+          },
+          {
+            "actual_ms": 20000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 20,
+            "target_ms": 20000,
+            "total_chunks": 1969697,
+            "utc_timestamp": "2026-12-15T21:39:23.028Z"
+          },
+          {
+            "actual_ms": 21019.4,
+            "jitter_us": 19448,
+            "phase": "IDLE",
+            "seq": 21,
+            "target_ms": 21000,
+            "total_chunks": 2167181,
+            "utc_timestamp": "2026-12-15T21:39:24.048Z"
+          },
+          {
+            "actual_ms": 22000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 22,
+            "target_ms": 22000,
+            "total_chunks": 2167182,
+            "utc_timestamp": "2026-12-15T21:39:25.028Z"
+          },
+          {
+            "actual_ms": 23031.5,
+            "jitter_us": 31458,
+            "phase": "IDLE",
+            "seq": 23,
+            "target_ms": 23000,
+            "total_chunks": 2366047,
+            "utc_timestamp": "2026-12-15T21:39:26.060Z"
+          },
+          {
+            "actual_ms": 24000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 24,
+            "target_ms": 24000,
+            "total_chunks": 2366049,
+            "utc_timestamp": "2026-12-15T21:39:27.028Z"
+          },
+          {
+            "actual_ms": 25024.6,
+            "jitter_us": 24550,
+            "phase": "IDLE",
+            "seq": 25,
+            "target_ms": 25000,
+            "total_chunks": 2565545,
+            "utc_timestamp": "2026-12-15T21:39:28.053Z"
+          },
+          {
+            "actual_ms": 26000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 26,
+            "target_ms": 26000,
+            "total_chunks": 2565546,
+            "utc_timestamp": "2026-12-15T21:39:29.028Z"
+          },
+          {
+            "actual_ms": 27001.6,
+            "jitter_us": 1640,
+            "phase": "IDLE",
+            "seq": 27,
+            "target_ms": 27000,
+            "total_chunks": 2759180,
+            "utc_timestamp": "2026-12-15T21:39:30.030Z"
+          },
+          {
+            "actual_ms": 28000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 28,
+            "target_ms": 28000,
+            "total_chunks": 2759181,
+            "utc_timestamp": "2026-12-15T21:39:31.028Z"
+          },
+          {
+            "actual_ms": 29030.7,
+            "jitter_us": 30732,
+            "phase": "IDLE",
+            "seq": 29,
+            "target_ms": 29000,
+            "total_chunks": 2957974,
+            "utc_timestamp": "2026-12-15T21:39:32.059Z"
+          },
+          {
+            "actual_ms": 30000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 30,
+            "target_ms": 30000,
+            "total_chunks": 2957975,
+            "utc_timestamp": "2026-12-15T21:39:33.028Z"
+          },
+          {
+            "actual_ms": 31026.8,
+            "jitter_us": 26823,
+            "phase": "IDLE",
+            "seq": 31,
+            "target_ms": 31000,
+            "total_chunks": 3158072,
+            "utc_timestamp": "2026-12-15T21:39:34.056Z"
+          },
+          {
+            "actual_ms": 32000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 32,
+            "target_ms": 32000,
+            "total_chunks": 3158073,
+            "utc_timestamp": "2026-12-15T21:39:35.029Z"
+          },
+          {
+            "actual_ms": 33031.9,
+            "jitter_us": 31915,
+            "phase": "IDLE",
+            "seq": 33,
+            "target_ms": 33000,
+            "total_chunks": 3358190,
+            "utc_timestamp": "2026-12-15T21:39:36.061Z"
+          },
+          {
+            "actual_ms": 34000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 34,
+            "target_ms": 34000,
+            "total_chunks": 3358192,
+            "utc_timestamp": "2026-12-15T21:39:37.029Z"
+          },
+          {
+            "actual_ms": 35000,
+            "jitter_us": 4,
+            "phase": "IDLE",
+            "seq": 35,
+            "target_ms": 35000,
+            "total_chunks": 3550893,
+            "utc_timestamp": "2026-12-15T21:39:38.029Z"
+          },
+          {
+            "actual_ms": 36000,
+            "jitter_us": 7,
+            "phase": "BUSY",
+            "seq": 36,
+            "target_ms": 36000,
+            "total_chunks": 3550894,
+            "utc_timestamp": "2026-12-15T21:39:39.028Z"
+          },
+          {
+            "actual_ms": 37000.1,
+            "jitter_us": 96,
+            "phase": "IDLE",
+            "seq": 37,
+            "target_ms": 37000,
+            "total_chunks": 3745794,
+            "utc_timestamp": "2026-12-15T21:39:40.029Z"
+          },
+          {
+            "actual_ms": 38000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 38,
+            "target_ms": 38000,
+            "total_chunks": 3745794,
+            "utc_timestamp": "2026-12-15T21:39:41.028Z"
+          },
+          {
+            "actual_ms": 39000.2,
+            "jitter_us": 187,
+            "phase": "IDLE",
+            "seq": 39,
+            "target_ms": 39000,
+            "total_chunks": 3939700,
+            "utc_timestamp": "2026-12-15T21:39:42.029Z"
+          },
+          {
+            "actual_ms": 40000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 40,
+            "target_ms": 40000,
+            "total_chunks": 3939701,
+            "utc_timestamp": "2026-12-15T21:39:43.028Z"
+          },
+          {
+            "actual_ms": 41026.3,
+            "jitter_us": 26279,
+            "phase": "IDLE",
+            "seq": 41,
+            "target_ms": 41000,
+            "total_chunks": 4137513,
+            "utc_timestamp": "2026-12-15T21:39:44.055Z"
+          },
+          {
+            "actual_ms": 42000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 42,
+            "target_ms": 42000,
+            "total_chunks": 4137514,
+            "utc_timestamp": "2026-12-15T21:39:45.028Z"
+          },
+          {
+            "actual_ms": 43031.4,
+            "jitter_us": 31371,
+            "phase": "IDLE",
+            "seq": 43,
+            "target_ms": 43000,
+            "total_chunks": 4338583,
+            "utc_timestamp": "2026-12-15T21:39:46.060Z"
+          },
+          {
+            "actual_ms": 44000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 44,
+            "target_ms": 44000,
+            "total_chunks": 4338585,
+            "utc_timestamp": "2026-12-15T21:39:47.028Z"
+          },
+          {
+            "actual_ms": 45031.5,
+            "jitter_us": 31504,
+            "phase": "IDLE",
+            "seq": 45,
+            "target_ms": 45000,
+            "total_chunks": 4538492,
+            "utc_timestamp": "2026-12-15T21:39:48.060Z"
+          },
+          {
+            "actual_ms": 46000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 46,
+            "target_ms": 46000,
+            "total_chunks": 4538492,
+            "utc_timestamp": "2026-12-15T21:39:49.028Z"
+          },
+          {
+            "actual_ms": 47025.6,
+            "jitter_us": 25553,
+            "phase": "IDLE",
+            "seq": 47,
+            "target_ms": 47000,
+            "total_chunks": 4736310,
+            "utc_timestamp": "2026-12-15T21:39:50.054Z"
+          },
+          {
+            "actual_ms": 48000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 48,
+            "target_ms": 48000,
+            "total_chunks": 4736310,
+            "utc_timestamp": "2026-12-15T21:39:51.028Z"
+          },
+          {
+            "actual_ms": 49031.6,
+            "jitter_us": 31644,
+            "phase": "IDLE",
+            "seq": 49,
+            "target_ms": 49000,
+            "total_chunks": 4937373,
+            "utc_timestamp": "2026-12-15T21:39:52.061Z"
+          },
+          {
+            "actual_ms": 50000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 50,
+            "target_ms": 50000,
+            "total_chunks": 4937375,
+            "utc_timestamp": "2026-12-15T21:39:53.029Z"
+          },
+          {
+            "actual_ms": 51004.4,
+            "jitter_us": 4416,
+            "phase": "IDLE",
+            "seq": 51,
+            "target_ms": 51000,
+            "total_chunks": 5132221,
+            "utc_timestamp": "2026-12-15T21:39:54.033Z"
+          },
+          {
+            "actual_ms": 52000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 52,
+            "target_ms": 52000,
+            "total_chunks": 5132222,
+            "utc_timestamp": "2026-12-15T21:39:55.029Z"
+          },
+          {
+            "actual_ms": 53020.5,
+            "jitter_us": 20535,
+            "phase": "IDLE",
+            "seq": 53,
+            "target_ms": 53000,
+            "total_chunks": 5328993,
+            "utc_timestamp": "2026-12-15T21:39:56.049Z"
+          },
+          {
+            "actual_ms": 54000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 54,
+            "target_ms": 54000,
+            "total_chunks": 5328994,
+            "utc_timestamp": "2026-12-15T21:39:57.029Z"
+          },
+          {
+            "actual_ms": 55031.9,
+            "jitter_us": 31920,
+            "phase": "IDLE",
+            "seq": 55,
+            "target_ms": 55000,
+            "total_chunks": 5530199,
+            "utc_timestamp": "2026-12-15T21:39:58.061Z"
+          },
+          {
+            "actual_ms": 56000,
+            "jitter_us": 5,
+            "phase": "BUSY",
+            "seq": 56,
+            "target_ms": 56000,
+            "total_chunks": 5530200,
+            "utc_timestamp": "2026-12-15T21:39:59.029Z"
+          },
+          {
+            "actual_ms": 57000,
+            "jitter_us": 8,
+            "phase": "IDLE",
+            "seq": 57,
+            "target_ms": 57000,
+            "total_chunks": 5724004,
+            "utc_timestamp": "2026-12-15T21:40:00.029Z"
+          },
+          {
+            "actual_ms": 58000,
+            "jitter_us": 6,
+            "phase": "BUSY",
+            "seq": 58,
+            "target_ms": 58000,
+            "total_chunks": 5724004,
+            "utc_timestamp": "2026-12-15T21:40:01.028Z"
+          },
+          {
+            "actual_ms": 59000.1,
+            "jitter_us": 99,
+            "phase": "IDLE",
+            "seq": 59,
+            "target_ms": 59000,
+            "total_chunks": 5916834,
+            "utc_timestamp": "2026-12-15T21:40:02.029Z"
+          },
+          {
+            "actual_ms": 60000.2,
+            "jitter_us": 187,
+            "phase": "COMPLETED",
+            "seq": 60,
+            "target_ms": 60000,
+            "total_chunks": 5916835,
+            "utc_timestamp": "2026-12-15T21:40:03.029Z"
+          }
+        ]
+      },
+      "raw": {
+        "completion_timestamp": "2026-12-15T21:40:22.381Z",
+        "data": {
+          "busy_ms": 1000,
+          "current_phase": "NONE",
+          "duration_ms": 60000,
+          "duty_cycle": 0.5,
+          "elapsed_ms": 60000.2,
+          "end_utc": "2026-12-15T21:40:03.029Z",
+          "experiment_id": "dist_10cm_66MHz_long60s",
+          "idle_ms": 1000,
+          "kernel": "mixed",
+          "mode": "modulated",
+          "modulation_hz": 0.5,
+          "progress_percent": 100,
+          "running": false,
+          "saved_csv_file": "workload_dist_10cm_66MHz_long60s.csv",
+          "saved_json_file": "workload_dist_10cm_66MHz_long60s.json",
+          "start_utc": "2026-12-15T21:39:03.024Z",
+          "state": "completed",
+          "tag": "spatial_long60s_r=10.0cm_f=66.0MHz",
+          "threads": 2,
+          "total_work_chunks": 5916835,
+          "transition_count": 61,
+          "transitions": [
+            {
+              "actual_ms": 0.0192985,
+              "jitter_us": 19,
+              "phase": "BUSY",
+              "seq": 0,
+              "target_ms": 0,
+              "total_chunks": 0,
+              "utc_timestamp": "2026-12-15T21:39:03.024Z"
+            },
+            {
+              "actual_ms": 1000.45,
+              "jitter_us": 454,
+              "phase": "IDLE",
+              "seq": 1,
+              "target_ms": 1000,
+              "total_chunks": 193004,
+              "utc_timestamp": "2026-12-15T21:39:04.029Z"
+            },
+            {
+              "actual_ms": 2000.01,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 2,
+              "target_ms": 2000,
+              "total_chunks": 193004,
+              "utc_timestamp": "2026-12-15T21:39:05.028Z"
+            },
+            {
+              "actual_ms": 3031.55,
+              "jitter_us": 31546,
+              "phase": "IDLE",
+              "seq": 3,
+              "target_ms": 3000,
+              "total_chunks": 393016,
+              "utc_timestamp": "2026-12-15T21:39:06.060Z"
+            },
+            {
+              "actual_ms": 4000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 4,
+              "target_ms": 4000,
+              "total_chunks": 393018,
+              "utc_timestamp": "2026-12-15T21:39:07.028Z"
+            },
+            {
+              "actual_ms": 5017.02,
+              "jitter_us": 17015,
+              "phase": "IDLE",
+              "seq": 5,
+              "target_ms": 5000,
+              "total_chunks": 589053,
+              "utc_timestamp": "2026-12-15T21:39:08.045Z"
+            },
+            {
+              "actual_ms": 6000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 6,
+              "target_ms": 6000,
+              "total_chunks": 589054,
+              "utc_timestamp": "2026-12-15T21:39:09.028Z"
+            },
+            {
+              "actual_ms": 7031.73,
+              "jitter_us": 31729,
+              "phase": "IDLE",
+              "seq": 7,
+              "target_ms": 7000,
+              "total_chunks": 790186,
+              "utc_timestamp": "2026-12-15T21:39:10.060Z"
+            },
+            {
+              "actual_ms": 8000.01,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 8,
+              "target_ms": 8000,
+              "total_chunks": 790188,
+              "utc_timestamp": "2026-12-15T21:39:11.028Z"
+            },
+            {
+              "actual_ms": 9031.82,
+              "jitter_us": 31820,
+              "phase": "IDLE",
+              "seq": 9,
+              "target_ms": 9000,
+              "total_chunks": 990289,
+              "utc_timestamp": "2026-12-15T21:39:12.060Z"
+            },
+            {
+              "actual_ms": 10000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 10,
+              "target_ms": 10000,
+              "total_chunks": 990291,
+              "utc_timestamp": "2026-12-15T21:39:13.028Z"
+            },
+            {
+              "actual_ms": 11031.9,
+              "jitter_us": 31911,
+              "phase": "IDLE",
+              "seq": 11,
+              "target_ms": 11000,
+              "total_chunks": 1188976,
+              "utc_timestamp": "2026-12-15T21:39:14.060Z"
+            },
+            {
+              "actual_ms": 12000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 12,
+              "target_ms": 12000,
+              "total_chunks": 1188978,
+              "utc_timestamp": "2026-12-15T21:39:15.028Z"
+            },
+            {
+              "actual_ms": 13000,
+              "jitter_us": 1,
+              "phase": "IDLE",
+              "seq": 13,
+              "target_ms": 13000,
+              "total_chunks": 1383684,
+              "utc_timestamp": "2026-12-15T21:39:16.028Z"
+            },
+            {
+              "actual_ms": 14000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 14,
+              "target_ms": 14000,
+              "total_chunks": 1383686,
+              "utc_timestamp": "2026-12-15T21:39:17.028Z"
+            },
+            {
+              "actual_ms": 15000.1,
+              "jitter_us": 92,
+              "phase": "IDLE",
+              "seq": 15,
+              "target_ms": 15000,
+              "total_chunks": 1577557,
+              "utc_timestamp": "2026-12-15T21:39:18.029Z"
+            },
+            {
+              "actual_ms": 16000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 16,
+              "target_ms": 16000,
+              "total_chunks": 1577558,
+              "utc_timestamp": "2026-12-15T21:39:19.028Z"
+            },
+            {
+              "actual_ms": 17003.6,
+              "jitter_us": 3613,
+              "phase": "IDLE",
+              "seq": 17,
+              "target_ms": 17000,
+              "total_chunks": 1774263,
+              "utc_timestamp": "2026-12-15T21:39:20.032Z"
+            },
+            {
+              "actual_ms": 18000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 18,
+              "target_ms": 18000,
+              "total_chunks": 1774265,
+              "utc_timestamp": "2026-12-15T21:39:21.028Z"
+            },
+            {
+              "actual_ms": 19002.3,
+              "jitter_us": 2275,
+              "phase": "IDLE",
+              "seq": 19,
+              "target_ms": 19000,
+              "total_chunks": 1969696,
+              "utc_timestamp": "2026-12-15T21:39:22.031Z"
+            },
+            {
+              "actual_ms": 20000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 20,
+              "target_ms": 20000,
+              "total_chunks": 1969697,
+              "utc_timestamp": "2026-12-15T21:39:23.028Z"
+            },
+            {
+              "actual_ms": 21019.4,
+              "jitter_us": 19448,
+              "phase": "IDLE",
+              "seq": 21,
+              "target_ms": 21000,
+              "total_chunks": 2167181,
+              "utc_timestamp": "2026-12-15T21:39:24.048Z"
+            },
+            {
+              "actual_ms": 22000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 22,
+              "target_ms": 22000,
+              "total_chunks": 2167182,
+              "utc_timestamp": "2026-12-15T21:39:25.028Z"
+            },
+            {
+              "actual_ms": 23031.5,
+              "jitter_us": 31458,
+              "phase": "IDLE",
+              "seq": 23,
+              "target_ms": 23000,
+              "total_chunks": 2366047,
+              "utc_timestamp": "2026-12-15T21:39:26.060Z"
+            },
+            {
+              "actual_ms": 24000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 24,
+              "target_ms": 24000,
+              "total_chunks": 2366049,
+              "utc_timestamp": "2026-12-15T21:39:27.028Z"
+            },
+            {
+              "actual_ms": 25024.6,
+              "jitter_us": 24550,
+              "phase": "IDLE",
+              "seq": 25,
+              "target_ms": 25000,
+              "total_chunks": 2565545,
+              "utc_timestamp": "2026-12-15T21:39:28.053Z"
+            },
+            {
+              "actual_ms": 26000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 26,
+              "target_ms": 26000,
+              "total_chunks": 2565546,
+              "utc_timestamp": "2026-12-15T21:39:29.028Z"
+            },
+            {
+              "actual_ms": 27001.6,
+              "jitter_us": 1640,
+              "phase": "IDLE",
+              "seq": 27,
+              "target_ms": 27000,
+              "total_chunks": 2759180,
+              "utc_timestamp": "2026-12-15T21:39:30.030Z"
+            },
+            {
+              "actual_ms": 28000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 28,
+              "target_ms": 28000,
+              "total_chunks": 2759181,
+              "utc_timestamp": "2026-12-15T21:39:31.028Z"
+            },
+            {
+              "actual_ms": 29030.7,
+              "jitter_us": 30732,
+              "phase": "IDLE",
+              "seq": 29,
+              "target_ms": 29000,
+              "total_chunks": 2957974,
+              "utc_timestamp": "2026-12-15T21:39:32.059Z"
+            },
+            {
+              "actual_ms": 30000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 30,
+              "target_ms": 30000,
+              "total_chunks": 2957975,
+              "utc_timestamp": "2026-12-15T21:39:33.028Z"
+            },
+            {
+              "actual_ms": 31026.8,
+              "jitter_us": 26823,
+              "phase": "IDLE",
+              "seq": 31,
+              "target_ms": 31000,
+              "total_chunks": 3158072,
+              "utc_timestamp": "2026-12-15T21:39:34.056Z"
+            },
+            {
+              "actual_ms": 32000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 32,
+              "target_ms": 32000,
+              "total_chunks": 3158073,
+              "utc_timestamp": "2026-12-15T21:39:35.029Z"
+            },
+            {
+              "actual_ms": 33031.9,
+              "jitter_us": 31915,
+              "phase": "IDLE",
+              "seq": 33,
+              "target_ms": 33000,
+              "total_chunks": 3358190,
+              "utc_timestamp": "2026-12-15T21:39:36.061Z"
+            },
+            {
+              "actual_ms": 34000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 34,
+              "target_ms": 34000,
+              "total_chunks": 3358192,
+              "utc_timestamp": "2026-12-15T21:39:37.029Z"
+            },
+            {
+              "actual_ms": 35000,
+              "jitter_us": 4,
+              "phase": "IDLE",
+              "seq": 35,
+              "target_ms": 35000,
+              "total_chunks": 3550893,
+              "utc_timestamp": "2026-12-15T21:39:38.029Z"
+            },
+            {
+              "actual_ms": 36000,
+              "jitter_us": 7,
+              "phase": "BUSY",
+              "seq": 36,
+              "target_ms": 36000,
+              "total_chunks": 3550894,
+              "utc_timestamp": "2026-12-15T21:39:39.028Z"
+            },
+            {
+              "actual_ms": 37000.1,
+              "jitter_us": 96,
+              "phase": "IDLE",
+              "seq": 37,
+              "target_ms": 37000,
+              "total_chunks": 3745794,
+              "utc_timestamp": "2026-12-15T21:39:40.029Z"
+            },
+            {
+              "actual_ms": 38000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 38,
+              "target_ms": 38000,
+              "total_chunks": 3745794,
+              "utc_timestamp": "2026-12-15T21:39:41.028Z"
+            },
+            {
+              "actual_ms": 39000.2,
+              "jitter_us": 187,
+              "phase": "IDLE",
+              "seq": 39,
+              "target_ms": 39000,
+              "total_chunks": 3939700,
+              "utc_timestamp": "2026-12-15T21:39:42.029Z"
+            },
+            {
+              "actual_ms": 40000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 40,
+              "target_ms": 40000,
+              "total_chunks": 3939701,
+              "utc_timestamp": "2026-12-15T21:39:43.028Z"
+            },
+            {
+              "actual_ms": 41026.3,
+              "jitter_us": 26279,
+              "phase": "IDLE",
+              "seq": 41,
+              "target_ms": 41000,
+              "total_chunks": 4137513,
+              "utc_timestamp": "2026-12-15T21:39:44.055Z"
+            },
+            {
+              "actual_ms": 42000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 42,
+              "target_ms": 42000,
+              "total_chunks": 4137514,
+              "utc_timestamp": "2026-12-15T21:39:45.028Z"
+            },
+            {
+              "actual_ms": 43031.4,
+              "jitter_us": 31371,
+              "phase": "IDLE",
+              "seq": 43,
+              "target_ms": 43000,
+              "total_chunks": 4338583,
+              "utc_timestamp": "2026-12-15T21:39:46.060Z"
+            },
+            {
+              "actual_ms": 44000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 44,
+              "target_ms": 44000,
+              "total_chunks": 4338585,
+              "utc_timestamp": "2026-12-15T21:39:47.028Z"
+            },
+            {
+              "actual_ms": 45031.5,
+              "jitter_us": 31504,
+              "phase": "IDLE",
+              "seq": 45,
+              "target_ms": 45000,
+              "total_chunks": 4538492,
+              "utc_timestamp": "2026-12-15T21:39:48.060Z"
+            },
+            {
+              "actual_ms": 46000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 46,
+              "target_ms": 46000,
+              "total_chunks": 4538492,
+              "utc_timestamp": "2026-12-15T21:39:49.028Z"
+            },
+            {
+              "actual_ms": 47025.6,
+              "jitter_us": 25553,
+              "phase": "IDLE",
+              "seq": 47,
+              "target_ms": 47000,
+              "total_chunks": 4736310,
+              "utc_timestamp": "2026-12-15T21:39:50.054Z"
+            },
+            {
+              "actual_ms": 48000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 48,
+              "target_ms": 48000,
+              "total_chunks": 4736310,
+              "utc_timestamp": "2026-12-15T21:39:51.028Z"
+            },
+            {
+              "actual_ms": 49031.6,
+              "jitter_us": 31644,
+              "phase": "IDLE",
+              "seq": 49,
+              "target_ms": 49000,
+              "total_chunks": 4937373,
+              "utc_timestamp": "2026-12-15T21:39:52.061Z"
+            },
+            {
+              "actual_ms": 50000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 50,
+              "target_ms": 50000,
+              "total_chunks": 4937375,
+              "utc_timestamp": "2026-12-15T21:39:53.029Z"
+            },
+            {
+              "actual_ms": 51004.4,
+              "jitter_us": 4416,
+              "phase": "IDLE",
+              "seq": 51,
+              "target_ms": 51000,
+              "total_chunks": 5132221,
+              "utc_timestamp": "2026-12-15T21:39:54.033Z"
+            },
+            {
+              "actual_ms": 52000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 52,
+              "target_ms": 52000,
+              "total_chunks": 5132222,
+              "utc_timestamp": "2026-12-15T21:39:55.029Z"
+            },
+            {
+              "actual_ms": 53020.5,
+              "jitter_us": 20535,
+              "phase": "IDLE",
+              "seq": 53,
+              "target_ms": 53000,
+              "total_chunks": 5328993,
+              "utc_timestamp": "2026-12-15T21:39:56.049Z"
+            },
+            {
+              "actual_ms": 54000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 54,
+              "target_ms": 54000,
+              "total_chunks": 5328994,
+              "utc_timestamp": "2026-12-15T21:39:57.029Z"
+            },
+            {
+              "actual_ms": 55031.9,
+              "jitter_us": 31920,
+              "phase": "IDLE",
+              "seq": 55,
+              "target_ms": 55000,
+              "total_chunks": 5530199,
+              "utc_timestamp": "2026-12-15T21:39:58.061Z"
+            },
+            {
+              "actual_ms": 56000,
+              "jitter_us": 5,
+              "phase": "BUSY",
+              "seq": 56,
+              "target_ms": 56000,
+              "total_chunks": 5530200,
+              "utc_timestamp": "2026-12-15T21:39:59.029Z"
+            },
+            {
+              "actual_ms": 57000,
+              "jitter_us": 8,
+              "phase": "IDLE",
+              "seq": 57,
+              "target_ms": 57000,
+              "total_chunks": 5724004,
+              "utc_timestamp": "2026-12-15T21:40:00.029Z"
+            },
+            {
+              "actual_ms": 58000,
+              "jitter_us": 6,
+              "phase": "BUSY",
+              "seq": 58,
+              "target_ms": 58000,
+              "total_chunks": 5724004,
+              "utc_timestamp": "2026-12-15T21:40:01.028Z"
+            },
+            {
+              "actual_ms": 59000.1,
+              "jitter_us": 99,
+              "phase": "IDLE",
+              "seq": 59,
+              "target_ms": 59000,
+              "total_chunks": 5916834,
+              "utc_timestamp": "2026-12-15T21:40:02.029Z"
+            },
+            {
+              "actual_ms": 60000.2,
+              "jitter_us": 187,
+              "phase": "COMPLETED",
+              "seq": 60,
+              "target_ms": 60000,
+              "total_chunks": 5916835,
+              "utc_timestamp": "2026-12-15T21:40:03.029Z"
+            }
+          ]
+        },
+        "duration_ms": 3.04011,
+        "exit_code": 0,
+        "operation": "get_workload_status",
+        "request_id": "winxp-lab-7771670fa5",
+        "start_timestamp": "2026-12-15T21:40:22.381Z",
+        "status": "ok",
+        "stderr": "",
+        "stdout": "COMPLETED: dist_10cm_66MHz_long60s (60.00s, 61 transitions)"
+      }
+    },
+    "error_msg": ""
+  }
+}

@@ -1,0 +1,95 @@
+% =========================================================================
+% SECTION 2: PROBLEM 2 — INTRODUCTION AND PHYSICAL/MATHEMATICAL MODEL
+% =========================================================================
+\section{Problem 2: Introduction, Formulation, and Electromagnetic Model}
+\label{sec:p2_model}
+
+Following the approved adaptation of Problem~2, the time-dependent finite element workflow originally specified for the parabolic heat equation is extended to the two-dimensional hyperbolic electromagnetic wave equation governing radio-frequency (RF) emissions escaping a slotted metallic desktop computer chassis. Every mathematical modification is motivated directly by the transition from diffusive to radiative physics, while preserving the core $\mathbb{P}_1$ finite element methodology and rigorous multi-grid convergence analysis.
+
+\subsection{Transition from Heat Diffusion to Electromagnetic Wave Propagation}
+\label{subsec:heat_vs_wave}
+
+The original Problem~2 models transient thermal diffusion on a bounded polygonal membrane, whereas the adapted problem models time-dependent electromagnetic wave propagation through an open enclosure into an unbounded exterior region. Table~\ref{tab:heat_vs_wave} summarizes the exact mathematical and algorithmic changes required by this transition.
+
+\begin{table}[H]
+\centering
+\caption{Systematic mathematical and computational comparison between the original Problem~2 (heat equation) and the adapted Problem~2 (2D $\mathrm{TM}_z$ electromagnetic wave equation).}
+\label{tab:heat_vs_wave}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Feature} & \textbf{Original Problem~2 (Heat Equation)} & \textbf{Adapted Problem~2 (EM Wave Equation)} \\
+\midrule
+Governing PDE & $u_t - \Delta u = f(x,y)$ (parabolic, 1st-order in $t$) & $\frac{1}{c^2}u_{tt} - \Delta u = f(x,y,t)$ (hyperbolic, 2nd-order in $t$) \\
+Physical field & Scalar temperature $u(x,y,t)$ & Out-of-plane electric field $u = E_z(x,y,t)$ ($\mathrm{TM}_z$) \\
+Domain $\Omega$ & Bounded polygonal membrane & Slotted metallic PC chassis + truncated exterior air box \\
+Boundary conditions & Dirichlet ($\Gamma_D$) and Neumann ($\Gamma_N$) & PEC Dirichlet $u=0$ on $\Gamma_D$; 1st-order Sommerfeld ABC $\partial_\nu u + \frac{1}{c}u_t = 0$ on $\Gamma_A$ \\
+Initial conditions & One datum: $u(\cdot,0) = u_0$ & Two data: $u(\cdot,0) = 0$ and $u_t(\cdot,0) = 0$ \\
+Semi-discrete ODE & $M\dot{V} + KV = r$ & $M\ddot{V} + C\dot{V} + KV = r(t)$ (boundary damping $C$ from $\Gamma_A$) \\
+Spatial FEM & Conforming $\mathbb{P}_1$ triangular elements & Conforming $\mathbb{P}_1$ triangular elements (retained) \\
+Time integrator & Backward Euler (diffusive, $\mathcal{O}(\tau)$) & Newmark average acceleration ($\beta=\frac{1}{4}$, $\gamma=\frac{1}{2}$, $\mathcal{O}(\tau^2)$, zero artificial damping) \\
+Verification & Nested spatial/temporal convergence & MMS verification + 3-grid Richardson convergence + physical SDR experiment \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reduction of Maxwell's Equations under $\mathrm{TM}_z$ Polarization}
+\label{subsec:maxwell_tmz}
+
+In linear, homogeneous, isotropic free space ($\varepsilon_0$, $\mu_0$, wave speed $c = 1/\sqrt{\mu_0\varepsilon_0} \approx 3.0 \times 10^8\text{ m/s}$) driven by an impressed current density $\mathbf{J}$, Faraday's law and the Amp\`ere--Maxwell law read
+\begin{equation}
+    \nabla \times \mathbf{E} = -\mu_0 \frac{\partial \mathbf{H}}{\partial t}, \qquad
+    \nabla \times \mathbf{H} = \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t} + \mathbf{J}.
+    \label{eq:maxwell}
+\end{equation}
+Assuming translational invariance along the vertical $z$-axis ($\partial_z \equiv 0$) and transverse-magnetic ($\mathrm{TM}_z$) polarization,
+\begin{equation}
+    \mathbf{E} = (0, 0, E_z(x,y,t)), \quad
+    \mathbf{H} = (H_x(x,y,t), H_y(x,y,t), 0), \quad
+    \mathbf{J} = (0, 0, J_z(x,y,t)),
+    \label{eq:tmz_fields}
+\end{equation}
+the componentwise curl equations decouple cleanly into
+\begin{equation}
+    \mu_0 \frac{\partial H_x}{\partial t} = -\frac{\partial E_z}{\partial y}, \qquad
+    \mu_0 \frac{\partial H_y}{\partial t} = \frac{\partial E_z}{\partial x}, \qquad
+    \frac{\partial H_y}{\partial x} - \frac{\partial H_x}{\partial y} = \varepsilon_0 \frac{\partial E_z}{\partial t} + J_z.
+    \label{eq:tmz_comp}
+\end{equation}
+Differentiating the third identity in time and substituting the first two eliminates $(H_x, H_y)$ to yield the scalar two-dimensional electromagnetic wave equation for $u(x,y,t) \equiv E_z(x,y,t)$:
+\begin{equation}
+    \frac{1}{c^2}\frac{\partial^2 u}{\partial t^2} - \Delta u = f(x,y,t), \qquad f(x,y,t) = -\mu_0 \frac{\partial J_z}{\partial t}.
+    \label{eq:wave_pde}
+\end{equation}
+The complete componentwise vector calculus derivation and physical interpretation of the effective source $f = -\mu_0 \partial_t J_z$ are preserved in Appendix~\ref{app:maxwell}. Notably, the simulation prescribes a smooth effective scalar forcing $f(x,y,t)$ rather than an experimentally measured microscopic CPU current density $J_z(x,y,t)$, so predicted field amplitudes are physically meaningful up to a constant source scale factor.
+
+\subsection{Computational Geometry, Boundary Conditions, and Excitation}
+\label{subsec:p2_geom_bcs}
+
+The computational domain $\Omega$ is the truncated exterior air box $[-0.60, 0.80] \times [-0.60, 0.60]\text{ m}^2$ containing a rectangular metallic desktop chassis $[0.00, 0.45] \times [-0.10, 0.10]\text{ m}^2$ with an $8\text{ cm}$ ventilation aperture on the right face ($x = 0.45\text{ m}$, $y \in (-0.04, 0.04)\text{ m}$).
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Perfect Electric Conductor (PEC) walls $\Gamma_D$:} Along the metallic enclosure walls, the tangential electric field vanishes ($\hat{\mathbf{n}} \times \mathbf{E} = \mathbf{0}$), which under $\mathrm{TM}_z$ polarization imposes the homogeneous essential Dirichlet condition
+    \begin{equation}
+        u(x,y,t) = 0 \qquad \text{on } \Gamma_D \times (0,T].
+        \label{eq:pec_bc}
+    \end{equation}
+    \item \textbf{First-order Sommerfeld Absorbing Boundary Condition (ABC) $\Gamma_A$:} Because the open exterior air region cannot be discretized to infinity, the outer box boundary $\Gamma_A = \partial([-0.60, 0.80]\times[-0.60, 0.60])$ is equipped with the first-order Engquist--Majda / Sommerfeld radiation condition~\cite{engquist1977absorbing},
+    \begin{equation}
+        \frac{\partial u}{\partial \nu} + \frac{1}{c}\frac{\partial u}{\partial t} = 0 \qquad \text{on } \Gamma_A \times (0,T].
+        \label{eq:sommerfeld_bc}
+    \end{equation}
+    This condition exactly absorbs normally incident plane waves while allowing small artificial reflections at oblique incidence angles (quantified via the domain-enlargement sensitivity study in Section~\ref{subsec:sensitivity}).
+    \item \textbf{Quiescent Initial Conditions:} Both initial field and time derivative vanish identically:
+    \begin{equation}
+        u(x,y,0) = 0, \qquad \frac{\partial u}{\partial t}(x,y,0) = 0 \qquad \text{in } \Omega.
+        \label{eq:wave_ic}
+    \end{equation}
+    \item \textbf{Separable Smooth CPU Source:} Centered at $\mathbf{x}_{\mathrm{CPU}} = (0.15, 0.00)\text{ m}$ with radius $R_{\mathrm{CPU}} = 0.03\text{ m}$, the forcing takes the separable form $f(x,y,t) = g_{\mathrm{CPU}}(x,y)\,s(t)$, where
+    \begin{equation}
+        g_{\mathrm{CPU}}(x,y) = \cos^2\!\left(\frac{\pi r_{\mathrm{CPU}}}{2 R_{\mathrm{CPU}}}\right)\mathbf{1}_{r_{\mathrm{CPU}} < R_{\mathrm{CPU}}}, \qquad
+        s(t) = \rho(t)\sin(2\pi \nu t),
+        \label{eq:cpu_source}
+    \end{equation}
+    with $C^1$-smooth ramp $\rho(t) = \sin^2(\pi t / (2 T_{\mathrm{ramp}}))$ for $t < T_{\mathrm{ramp}} = 3/\nu$ and $\rho(t) = 1$ for $t \ge T_{\mathrm{ramp}}$. This eliminates unphysical startup shock waves and ensures $s(0) = s'(0) = 0$. Complete boundary derivations and waveform regularity checks appear in Appendix~\ref{app:bcs}.
+\end{itemize}

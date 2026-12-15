@@ -1,0 +1,292 @@
+% =========================================================================
+% SECTION 1: PROBLEM 1 — COMPLETE SOLUTIONS (THEORY & FREEFEM++)
+% =========================================================================
+\section{Problem 1: Stationary Diffusion--Convection on a Polygonal Domain}
+\label{sec:problem1}
+
+This section presents the complete theoretical analysis (Part~I) and FreeFEM++ numerical investigation (Part~II) for the assigned stationary diffusion--convection--reaction boundary value problem. Supporting complete mesh-refinement tables across all six convection parameters, supplementary solution visualizations, and FreeFEM++ implementation details are consolidated in Appendix~\ref{app:p1_details}.
+
+\subsection{Problem Statement and Domain Geometry}
+\label{subsec:p1_geom}
+
+Let $\Omega = \Omega_1 \cup \Omega_2 \subset \R^2$ be the polygonal domain formed by joining the unit square
+\[
+    \Omega_1 = \operatorname{conv}\{A(0,0),\, B(1,0),\, C(1,1),\, D(0,1)\}
+\]
+and the left trapezoid
+\[
+    \Omega_2 = \operatorname{conv}\{D(0,1),\, E(-1,2),\, F(-1,-1),\, A(0,0)\}
+\]
+along their shared interior segment $[AD]$ on $x = 0$, $y \in [0,1]$. The square $\Omega_1$ has area $1$, and the trapezoid $\Omega_2$ has parallel vertical sides of lengths $\abs{EF} = 3$ and $\abs{AD} = 1$ separated by horizontal width $1$, yielding $\mathrm{Area}(\Omega_2) = \frac{1}{2}(3+1)(1) = 2$ and total area $\mathrm{Area}(\Omega) = 3$.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.52\textwidth}
+    We seek $u : \overline{\Omega} \to \R$ satisfying
+    \begin{align}
+        -\Delta u - \operatorname{div}(u\vec{V}) + b(x,y)\,u &= f(x,y), && \text{in }\Omega, \label{eq:p1_pde}\\
+        \vec{\nu}\cdot(\nabla u + u\vec{V}) &= s(x,y), && \text{on }\Gamma_N, \label{eq:p1_bcN}\\
+        u &= g(x,y), && \text{on }\Gamma_D, \label{eq:p1_bcD}
+    \end{align}
+    where $\vec{V} = c\begin{bmatrix} 1 \\ 1 \end{bmatrix}$ with $c \in \R$, $b(x,y) \ge 0$ in $\Omega$, $\vec{\nu}$ denotes the outward unit normal to $\partial\Omega$,
+    \begin{align*}
+        \Gamma_N &= (FA] \cup [AB] \cup [BC), \\
+        \Gamma_D &= \partial\Omega \setminus \Gamma_N = [CD] \cup [DE] \cup [EF].
+    \end{align*}
+    Because $\vec{V} = (c,c)^T$ is constant, $\operatorname{div}\vec{V} = 0$, so $\operatorname{div}(u\vec{V}) = c(u_x + u_y)$.
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.18, every node/.style={font=\scriptsize}]
+    \fill[gray!12] (0,0) -- (1,0) -- (1,1) -- (0,1) -- cycle;
+    \fill[gray!22] (-1,-1) -- (0,0) -- (0,1) -- (-1,2) -- cycle;
+    \draw[dashed, gray!70] (0,0) -- (0,1);
+
+    \draw[line width=1.4pt, neumanncol] (-1,-1) -- (0,0) -- (1,0) -- (1,1);
+    \draw[line width=1.4pt, structblue] (1,1) -- (0,1) -- (-1,2) -- (-1,-1);
+
+    \filldraw[black] (-1,-1) circle (1.4pt) node[below] {$F(-1,-1)$};
+    \filldraw[black] (0,0)   circle (1.4pt) node[below, xshift=7pt] {$A(0,0)$};
+    \filldraw[black] (1,0)   circle (1.4pt) node[below right] {$B(1,0)$};
+    \filldraw[black] (1,1)   circle (1.4pt) node[right] {$C(1,1)$};
+    \filldraw[black] (0,1)   circle (1.4pt) node[above, xshift=1pt] {$D(0,1)$};
+    \filldraw[black] (-1,2)  circle (1.4pt) node[above] {$E(-1,2)$};
+
+    \node[font=\small] at (0.5, 0.48) {$\Omega_1$};
+    \node[font=\small] at (-0.52, 0.48) {$\Omega_2$};
+    \node[neumanncol, font=\scriptsize\bfseries] at (-0.36, -0.62) {1};
+    \node[neumanncol, font=\scriptsize\bfseries] at (0.68, -0.17) {2};
+    \node[neumanncol, font=\scriptsize\bfseries] at (1.16, 0.5) {3};
+    \node[structblue, font=\scriptsize\bfseries] at (0.76, 1.14) {4};
+    \node[structblue, font=\scriptsize\bfseries] at (-0.35, 1.62) {5};
+    \node[structblue, font=\scriptsize\bfseries] at (-1.18, 0.5) {6};
+
+    \draw[line width=1.4pt, neumanncol] (-1.38,-1.58) -- (-1.12,-1.58) node[right, black] {$\Gamma_N$ (1,2,3)};
+    \draw[line width=1.4pt, structblue]  (0.26,-1.58) -- (0.52,-1.58) node[right, black] {$\Gamma_D$ (4,5,6)};
+\end{tikzpicture}
+\end{minipage}
+\caption{Polygonal domain $\Omega = \Omega_1 \cup \Omega_2$ for Problem~1 with Neumann segments $1,2,3$ on $\Gamma_N$ and Dirichlet segments $4,5,6$ on $\Gamma_D$.}
+\label{fig:p1_domain}
+\end{figure}
+
+Along $\Gamma_N$, the three segments and their outward unit normals are:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Edge $(FA]$ (label~1):} line $y = x$, $x \in (-1,0]$, length $\sqrt{2}$, $\vec{\nu}_{FA} = \frac{1}{\sqrt{2}}(1,-1)^T$;
+    \item \textbf{Edge $[AB]$ (label~2):} line $y = 0$, $x \in [0,1]$, length $1$, $\vec{\nu}_{AB} = (0,-1)^T$;
+    \item \textbf{Edge $[BC)$ (label~3):} line $x = 1$, $y \in [0,1)$, length $1$, $\vec{\nu}_{BC} = (1,0)^T$.
+\end{itemize}
+Along $\Gamma_D$, $[CD]$ lies on $y=1$ (length $1$), $[DE]$ on $x+y=1$ (length $\sqrt{2}$), and $[EF]$ on $x=-1$ (length $3$), giving $\abs{\Gamma_D} = 4+\sqrt{2} > 0$. Both interior vertices $A(0,0)$ and $D(0,1)$ subtend interior angles of $225^\circ = 5\pi/4 > \pi$, so $\Omega$ is a non-convex polygon with two re-entrant corners.
+
+\subsection{Theoretical Analysis (Part~I)}
+\label{subsec:p1_theory}
+
+\subsubsection{Variational Formulation --- Part~I(a)}
+Combining the leading terms of \eqref{eq:p1_pde} as $-\Delta u - \operatorname{div}(u\vec{V}) = -\operatorname{div}(\nabla u + u\vec{V})$, multiplying by a smooth test function $v$, integrating over $\Omega$, and applying the divergence theorem gives
+\begin{equation}
+    \iint_{\Omega} (\nabla u + u\vec{V})\cdot\nabla v\dd A
+    - \int_{\partial\Omega} \vec{\nu}\cdot(\nabla u + u\vec{V})\,v\dd\sigma
+    + \iint_{\Omega} b\,u\,v\dd A
+    = \iint_{\Omega} f\,v\dd A.
+    \label{eq:p1_ibp}
+\end{equation}
+Requiring $v|_{\Gamma_D} = 0$ eliminates the unknown flux on $\Gamma_D$, while substituting \eqref{eq:p1_bcN} on $\Gamma_N$ yields the weak formulation:
+\begin{equation}
+    \text{Find } u \in \mathcal{U}_{\mathrm{ad}} \text{ such that } \mathcal{A}(u,v) = \mathcal{F}(v), \qquad \forall v \in \mathcal{T},
+    \label{eq:p1_var}
+\end{equation}
+where, for $f \in L^2(\Omega)$, $b \in L^\infty(\Omega)$ ($b \ge 0$), $s \in L^2(\Gamma_N)$, and $g \in H^{1/2}(\Gamma_D)$,
+\begin{align}
+    \mathcal{U}_{\mathrm{ad}} &= \bigl\{ u \in H^1(\Omega) : u|_{\Gamma_D} = g \text{ in the trace sense} \bigr\}, \label{eq:p1_Uad}\\
+    \mathcal{T} &= H^1_{\Gamma_D}(\Omega) = \bigl\{ v \in H^1(\Omega) : v|_{\Gamma_D} = 0 \text{ in the trace sense} \bigr\}, \label{eq:p1_T}\\
+    \mathcal{A}(u,v) &= \iint_{\Omega} \Bigl(\nabla u\cdot\nabla v + c\,u(v_x + v_y) + b(x,y)\,u\,v\Bigr)\dd A, \label{eq:p1_A}\\
+    \mathcal{F}(v) &= \iint_{\Omega} f(x,y)\,v\dd A + \int_{\Gamma_N} s(x,y)\,v\dd\sigma. \label{eq:p1_F}
+\end{align}
+
+\subsubsection{Bilinearity of $\mathcal{A}$ and Linearity of $\mathcal{F}$ --- Part~I(b)}
+For any $u_1,u_2,u \in H^1(\Omega)$, $v_1,v_2,v \in \mathcal{T}$, and $\alpha,\beta \in \R$, linearity of $\nabla$, partial differentiation, trace evaluation, and Lebesgue integration yields directly
+\begin{align*}
+    \mathcal{A}(\alpha u_1 + \beta u_2, v) &= \alpha\mathcal{A}(u_1,v) + \beta\mathcal{A}(u_2,v), \\
+    \mathcal{A}(u, \alpha v_1 + \beta v_2) &= \alpha\mathcal{A}(u,v_1) + \beta\mathcal{A}(u,v_2), \\
+    \mathcal{F}(\alpha v_1 + \beta v_2) &= \alpha\mathcal{F}(v_1) + \beta\mathcal{F}(v_2).
+\end{align*}
+The expanded step-by-step verification is recorded in Appendix~\ref{app:p1_details}.
+
+\subsubsection{Symmetry Condition --- Part~I(c)}
+For all $u,v \in \mathcal{T}$, the symmetric diffusion and reaction terms cancel in the difference:
+\begin{equation}
+    \mathcal{A}(u,v) - \mathcal{A}(v,u) = c \iint_{\Omega} \bigl[u(v_x + v_y) - v(u_x + u_y)\bigr]\dd A.
+    \label{eq:p1_asym}
+\end{equation}
+If $c = 0$, $\mathcal{A}(u,v) = \mathcal{A}(v,u)$ immediately. Conversely, suppose $\mathcal{A}$ is symmetric on $\mathcal{T}$. Restricting to $u,v \in C_c^\infty(\Omega) \subset \mathcal{T}$ and integrating $-v(u_x + u_y)$ by parts with zero boundary terms gives
+\[
+    0 = \mathcal{A}(u,v) - \mathcal{A}(v,u) = 2c \iint_{\Omega} u(v_x + v_y)\dd A, \qquad \forall u,v \in C_c^\infty(\Omega).
+\]
+Choosing any nonzero bump $\varphi \in C_c^\infty(\Omega)$ and setting $v = \varphi$, $u = \varphi_x + \varphi_y \in C_c^\infty(\Omega)$ yields $\iint_{\Omega}(\varphi_x + \varphi_y)^2\dd A > 0$ (since a compactly supported nonzero function cannot be constant along all lines $y-x = \text{const}$), forcing $c = 0$. Hence $\mathcal{A}$ is symmetric on $\mathcal{T}$ \textbf{if and only if $c = 0$}.
+
+\subsubsection{Existence and Uniqueness --- Part~I(d)}
+Let $u_g \in H^1(\Omega)$ satisfy $u_g|_{\Gamma_D} = g$, and set $u = u_g + \tilde{u}$ with $\tilde{u} \in \mathcal{T}$. Then \eqref{eq:p1_var} is equivalent to finding $\tilde{u} \in \mathcal{T}$ such that
+\begin{equation}
+    \mathcal{A}(\tilde{u}, v) = \widetilde{\mathcal{F}}(v) := \mathcal{F}(v) - \mathcal{A}(u_g, v), \qquad \forall v \in \mathcal{T}.
+    \label{eq:p1_homog}
+\end{equation}
+Since $\abs{\Gamma_D} > 0$, $\mathcal{T}$ is a closed Hilbert subspace of $H^1(\Omega)$ satisfying the Friedrichs--Poincar\'e inequality $\norm{v}_{L^2(\Omega)} \le C_P \norm{\nabla v}_{L^2(\Omega)}$.
+
+\begin{proposition}[Continuity, Direct Coercivity, and Global Well-Posedness]
+\label{prop:p1_wellposed}
+Assume $f \in L^2(\Omega)$, $b \in L^\infty(\Omega)$ with $b \ge 0$, $s \in L^2(\Gamma_N)$, and $g \in H^{1/2}(\Gamma_D)$. Then:
+\begin{enumerate}[leftmargin=*, label=(\roman*)]
+    \item $\mathcal{A}$ and $\widetilde{\mathcal{F}}$ are continuous on $\mathcal{T}$ for every $c \in \R$, with $\abs{\mathcal{A}(w,v)} \le (1 + \sqrt{2}\abs{c} + \norm{b}_{L^\infty})\norm{w}_{H^1}\norm{v}_{H^1}$.
+    \item The untransformed bilinear form $\mathcal{A}$ is directly coercive on $\mathcal{T}$ whenever $c \in (-1, 2)$, giving immediate existence and uniqueness via the Lax--Milgram Theorem.
+    \item Via the integrating-factor transformation $u = e^{-c(x+y)}w$, problem~\eqref{eq:p1_var} admits a \textbf{unique solution $u \in \mathcal{U}_{\mathrm{ad}}$ for every $c \in \R$}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof Summary (complete bounds in Appendix~\ref{app:p1_details})]
+Using $v(v_x + v_y) = \frac{1}{2}\operatorname{div}(v^2(1,1)^T)$, the divergence theorem, and the edge normals ($\nu_x + \nu_y = 0$ on $(FA]$, $-1$ on $[AB]$, $+1$ on $[BC)$) gives
+\begin{equation}
+    \mathcal{A}(v,v) = \iint_{\Omega} \abs{\nabla v}^2\dd A + \iint_{\Omega} b\,v^2\dd A
+    + \frac{c}{2}\left(\int_{BC} v^2\dd y - \int_{AB} v^2\dd x\right).
+    \label{eq:p1_Avv}
+\end{equation}
+Integrating from the zero-Dirichlet edges $[CD]$ (vertical length $1$) and $[EF]$ (horizontal length $2$) and applying Cauchy--Schwarz yields the sharp explicit trace bounds $\int_{AB} v^2\dd x \le \iint_{\Omega} v_y^2\dd A$ and $\int_{BC} v^2\dd y \le 2\iint_{\Omega} v_x^2\dd A$. Substituting into \eqref{eq:p1_Avv} yields
+\[
+    \mathcal{A}(v,v) \ge \begin{cases}
+        \dfrac{1 - c/2}{1 + C_P^2}\norm{v}_{H^1(\Omega)}^2, & 0 \le c < 2, \\[8pt]
+        \dfrac{1 + c}{1 + C_P^2}\norm{v}_{H^1(\Omega)}^2, & -1 < c < 0,
+    \end{cases}
+\]
+establishing direct coercivity for $c \in (-1,2)$. For arbitrary $c \in \R$, observe $\vec{V} = \nabla(c(x+y))$; setting $u = e^{-c(x+y)}w$ yields $\nabla u + u\vec{V} = e^{-c(x+y)}\nabla w$, transforming $\mathcal{A}$ into the symmetric, uniformly elliptic bilinear form
+\[
+    \widetilde{\mathcal{A}}(w,v) = \iint_{\Omega} e^{-c(x+y)}\bigl(\nabla w\cdot\nabla v + b\,w\,v\bigr)\dd A,
+\]
+which satisfies $\widetilde{\mathcal{A}}(v,v) \ge \frac{\kappa_c}{1+C_P^2}\norm{v}_{H^1(\Omega)}^2$ with $\kappa_c = \min_{\overline{\Omega}} e^{-c(x+y)} > 0$. Lax--Milgram then guarantees unique solvability for every $c \in \R$.
+\end{proof}
+
+\subsection{Numerical Solution in FreeFEM++ (Part~II)}
+\label{subsec:p1_freefem}
+
+All Part~II computations were executed in FreeFEM++ v4.17~\cite{hecht2012freefem} using the scripts \texttt{Problem1\_Part2a.edp} and \texttt{Problem1\_Part2b.edp} archived under \texttt{Problem1\_FreeFem/}.
+
+\subsubsection{Part~II(a): Manufactured Exact Solution $u(x,y) = e^{-xy}$ ($b=1$, $c=0.1$)}
+Direct differentiation gives $\Delta u = (x^2+y^2)e^{-xy}$ and $\operatorname{div}(u\vec{V}) = -c(x+y)e^{-xy}$, producing
+\begin{align*}
+    f(x,y) &= \bigl(1 + 0.1(x+y) - x^2 - y^2\bigr)e^{-xy}, &
+    g(x,y) &= e^{-xy} \text{ on } \Gamma_D, \\
+    s\big|_{(FA]} &= 0, \qquad s\big|_{[AB]} = x - 0.1, &
+    s\big|_{[BC)} &= (0.1 - y)e^{-y}.
+\end{align*}
+\texttt{BuildStructMesh(Th,h)} builds an exact uniform triangulation of $\Omega$ with $\mathrm{Area}(\Omega) = 3.00000$. \texttt{SolveStructV1} solves \eqref{eq:p1_var} on this uniform mesh with $\mathbb{P}_1$ elements, while \texttt{SolveAdaptV1} applies Hessian-based adaptation \texttt{adaptmesh(Th,u,err=h\^{}2)} and re-solves.
+
+\begin{table}[H]
+\centering
+\caption{Problem~1, Part~II(a): $L^2(\Omega)$ and $H^1(\Omega)$ errors and experimental orders for $u(x,y) = e^{-xy}$ ($b=1$, $c=0.1$).}
+\label{tab:p1_2a}
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\textbf{\texttt{SolveStructV1} (Structured Uniform $\mathbb{P}_1$)}\\[4pt]
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$h$ & $N_v$ & $\norm{u-u_h}_{L^2}$ & $\norm{u-u_h}_{H^1}$ & $p(L^2)$ & $p(H^1)$ \\
+\midrule
+$1/8$  & $225$   & $0.01596$  & $0.5031$ & ---   & --- \\
+$1/16$ & $833$   & $0.004004$ & $0.2526$ & $1.995$ & $0.994$ \\
+$1/32$ & $3{,}201$ & $0.001002$ & $0.1264$ & $1.999$ & $0.998$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\textbf{\texttt{SolveAdaptV1} (\texttt{adaptmesh}, \texttt{err = h\^{}2})}\\[4pt]
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$h_{\mathrm{init}}$ & $N_v$ & $\norm{u-u_A}_{L^2}$ & $\norm{u-u_A}_{H^1}$ & $p(L^2)$ & $p(H^1)$ \\
+\midrule
+$1/8$  & $81$    & $0.01297$  & $0.3461$ & ---   & --- \\
+$1/16$ & $269$   & $0.003306$ & $0.1691$ & $1.972$ & $1.033$ \\
+$1/32$ & $1{,}014$ & $0.000776$ & $0.0838$ & $2.091$ & $1.013$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.24\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, height=1.72in, keepaspectratio]{../Figures/p1/StructV1_mesh_h32.pdf}
+    \caption{Uniform ($N_v=3{,}201$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.24\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, height=1.72in, keepaspectratio]{../Figures/p1/StructV1_sol_h32.pdf}
+    \caption{\texttt{StructV1} $u_h$.}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.24\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, height=1.72in, keepaspectratio]{../Figures/p1/AdaptV1_mesh_h32.pdf}
+    \caption{Adapted ($N_v=1{,}014$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.24\textwidth}
+    \centering
+    \includegraphics[width=\linewidth, height=1.72in, keepaspectratio]{../Figures/p1/AdaptV1_sol_h32.pdf}
+    \caption{\texttt{AdaptV1} $u_A$.}
+\end{subfigure}
+\caption{Problem~1, Part~II(a): structured and adaptive $\mathbb{P}_1$ meshes and computed solutions at $h = 1/32$.}
+\label{fig:p1_2a_vis}
+\end{figure}
+
+Because $\Omega$ is non-convex (possessing two $225^\circ$ re-entrant corners at $A$ and $D$), the adjoint elliptic problem in the standard Aubin--Nitsche duality argument only guarantees reduced regularity $z \in H^{1+s}(\Omega)$ with $s < 1$ rather than full $H^2(\Omega)$ elliptic regularity, so worst-case $L^2$ convergence for general data is theoretically limited to $\mathcal{O}(h^{1+s})$. For the smooth manufactured test $u(x,y) = e^{-xy} \in C^\infty(\overline{\Omega})$, however, C\'ea's lemma guarantees optimal $\mathcal{O}(h)$ convergence in $H^1$, and because the smooth exact solution does not excite the singular corner modes, the observed empirical rates in Table~\ref{tab:p1_2a} ($p(L^2) = 1.999$, $p(H^1) = 0.998$) closely recover second-order $L^2$ and first-order $H^1$ scaling. Because $e^{-xy}$ steepens sharply near $E(-1,2)$ ($e^2 \approx 7.39$), \texttt{SolveAdaptV1} concentrates elements there while coarsening $\Omega_1$ (Figure~\ref{fig:p1_2a_vis}c), lowering $H^1$ error by $33.7\%$ and $L^2$ error by $22.5\%$ using $68\%$ fewer vertices ($1{,}014$ vs.\ $3{,}201$).
+
+\subsubsection{Part~II(b): Homogeneous BVP Convection Sweep ($c \in \{0, 0.125, 0.25, 0.5, 1, 2\}$)}
+Setting $f = 1$ and $b = s = g = 0$, errors for both \texttt{SolveStructV2} and \texttt{SolveAdaptV2} are evaluated against a nested uniform reference solution at $h_{\mathrm{ref}} = 1/128$ ($N_v = 49{,}665$). Table~\ref{tab:p1_2b_sum} summarizes the $h=1/32$ performance across all six convection parameters; the complete multi-level tables ($h=1/8, 1/16, 1/32$) and intermediate solution plots appear in Appendix~\ref{app:p1_details}.
+
+\begin{table}[H]
+\centering
+\caption{Problem~1, Part~II(b): summary at $h = 1/32$ across all six convection values ($h_{\mathrm{ref}} = 1/128$, $N_v = 49{,}665$).}
+\label{tab:p1_2b_sum}
+\scriptsize\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$c$ & \texttt{StructV2} ($L^2$ / $H^1$) & \texttt{AdaptV2} ($L^2$ / $H^1$) & Struct $p_{L^2}$ / $p_{H^1}$ & Adapt $p_{L^2}$ / $p_{H^1}$ & Gain ($L^2$ / $H^1$) & $N_v$ (Struct / Adapt) \\
+\midrule
+$0$     & $3.65\times 10^{-4}$ / $0.0223$ & $1.14\times 10^{-4}$ / $0.00834$ & $1.88$ / $0.96$ & $2.02$ / $1.26$ & $3.20\times$ / $2.68\times$ & $3{,}201$ / $3{,}504$ \\
+$0.125$ & $3.66\times 10^{-4}$ / $0.0221$ & $1.12\times 10^{-4}$ / $0.00871$ & $1.88$ / $0.96$ & $2.17$ / $1.26$ & $3.27\times$ / $2.53\times$ & $3{,}201$ / $3{,}498$ \\
+$0.25$  & $3.66\times 10^{-4}$ / $0.0219$ & $1.26\times 10^{-4}$ / $0.00957$ & $1.87$ / $0.96$ & $2.01$ / $1.20$ & $2.90\times$ / $2.29\times$ & $3{,}201$ / $3{,}287$ \\
+$0.5$   & $3.64\times 10^{-4}$ / $0.0221$ & $1.28\times 10^{-4}$ / $0.00991$ & $1.86$ / $0.96$ & $2.05$ / $1.20$ & $2.84\times$ / $2.23\times$ & $3{,}201$ / $3{,}161$ \\
+$1$     & $3.57\times 10^{-4}$ / $0.0242$ & $1.23\times 10^{-4}$ / $0.01078$ & $1.81$ / $0.95$ & $2.02$ / $1.24$ & $2.91\times$ / $2.24\times$ & $3{,}201$ / $3{,}149$ \\
+$2$     & $3.89\times 10^{-4}$ / $0.0333$ & $1.10\times 10^{-4}$ / $0.01156$ & $1.75$ / $0.93$ & $2.05$ / $1.32$ & $3.52\times$ / $2.88\times$ & $3{,}201$ / $3{,}960$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.58in, keepaspectratio]{../Figures/p1/AdaptV2_mesh_c0_h32.pdf}
+    \caption{Adapted mesh, $c=0$ ($N_v=3{,}504$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.58in, keepaspectratio]{../Figures/p1/AdaptV2_mesh_c2_h32.pdf}
+    \caption{Adapted mesh, $c=2$ ($N_v=3{,}960$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[height=1.58in, keepaspectratio]{../Figures/p1/AdaptV2_sol_c2_h32.pdf}
+    \caption{\texttt{AdaptV2} solution, $c=2$.}
+\end{subfigure}
+\caption{Problem~1, Part~II(b): adapted meshes at $c=0$ and $c=2$ and computed solution at $c=2$ ($h_{\mathrm{init}}=1/32$).}
+\label{fig:p1_2b_vis}
+\end{figure}
+
+In the homogeneous problem, re-entrant corners at $A(0,0)$ and $D(0,1)$ (interior angle $5\pi/4$, leading singular exponent $r^{4/5}$, hence $u \in H^{9/5-\varepsilon}(\Omega)\setminus H^2(\Omega)$) and Dirichlet--Neumann transition vertices limit uniform-mesh convergence ($p_{L^2} = 1.88$ at $c=0$, declining to $1.75$ at $c=2$ as downward-left advection $-\vec{V} = (-c,-c)^T$ creates a sharp outflow layer against $[EF]$). Adaptive refinement resolves both the corner singularities and the outflow boundary layer (Figure~\ref{fig:p1_2b_vis}), restoring full second-order $L^2$ convergence ($p_{L^2} \in [2.01, 2.17]$) and improving accuracy at $c=2$ by $3.52\times$ in $L^2$ and $2.88\times$ in $H^1$.

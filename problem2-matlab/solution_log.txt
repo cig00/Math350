@@ -1,0 +1,66 @@
+======================================================================
+  Math 350 Final Project - Adapted Problem 2 (2D EM Wave Equation)
+======================================================================
+
+Mesh Level 1 (h_near = 0.012 m): N =   4488 nodes, Nt =   8700 triangles, N1 =   4385 free, |N_K| =  103, |Edges_A| =  274
+Mesh Level 2 (h_near = 0.006 m): N =  17675 nodes, Nt =  34800 triangles, N1 =  17470 free, |N_K| =  205, |Edges_A| =  548
+Mesh Level 3 (h_near = 0.003 m): N =  70149 nodes, Nt = 139200 triangles, N1 =  69740 free, |N_K| =  409, |Edges_A| = 1096
+[Warning: Graphics acceleration hardware is unavailable. Graphics quality and performance might be diminished. See <a
+href="https://www.mathworks.com/support/requirements/matlab-system-requirements.html">MATLAB System Requirements</a>.] 
+[> In print (line 6)
+In run_problem2_solution>plot_mesh_overview (line 239)
+In run_problem2_solution (line 39)] 
+
+----------------------------------------------------------------------
+  Case 1 (100 MHz, below cutoff)
+----------------------------------------------------------------------
+  Level 1: h = 0.012 m, tau =  0.62500 ns ( 324 steps) -> wall time  0.52 s
+  Level 2: h = 0.006 m, tau =  0.31250 ns ( 648 steps) -> wall time  2.30 s
+  Level 3: h = 0.003 m, tau =  0.15625 ns (1296 steps) -> wall time 26.48 s
+
+  Discrete nodal L2 relative errors ||err||_2 / ||U_fine||_2:
+    t_j [ns]     err_coarse        err_mid   ratio R     log2(R)   p=log2(R-1)
+      50.625     1.6647e-02     4.1465e-03     4.015        2.01          1.59
+     101.250     1.6670e-02     4.1489e-03     4.018        2.01          1.59
+     151.875     1.6638e-02     4.1421e-03     4.017        2.01          1.59
+     202.500     1.6647e-02     4.1496e-03     4.012        2.00          1.59
+
+  Continuous FEM L2(Omega) relative errors ||err||_{L2} / ||U_fine||_{L2}:
+    t_j [ns]     err_coarse        err_mid   ratio R     log2(R)   p=log2(R-1)
+      50.625     1.6099e-02     3.5581e-03     4.524        2.18          1.82
+     101.250     1.6117e-02     3.5581e-03     4.530        2.18          1.82
+     151.875     1.6083e-02     3.5498e-03     4.531        2.18          1.82
+     202.500     1.6093e-02     3.5590e-03     4.522        2.18          1.82
+
+  Faraday Loop-Probe Summary (finest mesh h = 3 mm, tau = T_per/64):
+    |Ez| vent / |Ez| inside = 0.0438 (4.4%)
+    Normalized EMF: r=0.02m -> 0.731, r=0.05m -> 0.269, r=0.10m -> 0.086, r=0.30m -> 0.014
+    Effective power-law fit over r in [0.01, 0.30] m: |E(r)| ~ r^(-1.45)
+
+----------------------------------------------------------------------
+  Case 2 (1000 MHz, above cutoff)
+----------------------------------------------------------------------
+  Level 1: h = 0.012 m, tau =  0.06250 ns ( 644 steps) -> wall time  0.40 s
+  Level 2: h = 0.006 m, tau =  0.03125 ns (1288 steps) -> wall time  4.35 s
+  Level 3: h = 0.003 m, tau =  0.01562 ns (2576 steps) -> wall time 105.97 s
+
+  Discrete nodal L2 relative errors ||err||_2 / ||U_fine||_2:
+    t_j [ns]     err_coarse        err_mid   ratio R     log2(R)   p=log2(R-1)
+      10.062     6.4866e-02     1.3560e-02     4.784        2.26          1.92
+      20.125     1.1842e-01     1.4157e-02     8.364        3.06          2.88
+      30.188     2.3433e-01     1.6871e-02    13.889        3.80          3.69
+      40.250     3.9946e-01     2.1645e-02    18.455        4.21          4.13
+
+  Continuous FEM L2(Omega) relative errors ||err||_{L2} / ||U_fine||_{L2}:
+    t_j [ns]     err_coarse        err_mid   ratio R     log2(R)   p=log2(R-1)
+      10.062     6.6157e-02     1.3984e-02     4.731        2.24          1.90
+      20.125     1.2036e-01     1.4870e-02     8.094        3.02          2.83
+      30.188     2.3632e-01     1.7949e-02    13.166        3.72          3.60
+      40.250     4.0115e-01     2.3163e-02    17.319        4.11          4.03
+
+  Faraday Loop-Probe Summary (finest mesh h = 3 mm, tau = T_per/64):
+    |Ez| vent / |Ez| inside = 0.3938 (39.4%)
+    Normalized EMF: r=0.02m -> 0.831, r=0.05m -> 0.557, r=0.10m -> 0.413, r=0.30m -> 0.250
+    Effective power-law fit over r in [0.01, 0.30] m: |E(r)| ~ r^(-0.43)
+
+All figures saved to ../report/Figures/p2

@@ -1,0 +1,27 @@
+% =========================================================================
+% APPENDIX N: IMPLEMENTATION AND REPRODUCIBILITY DETAILS
+% =========================================================================
+\section{Implementation and Reproducibility Details}
+\label{app:reproducibility}
+
+\subsection{Complete Deliverable Directory Manifest}
+All numerical scripts, experimental raw archives, processed summary tables, publication figures, bibliography records, and \LaTeX{} source files are organized inside \path{FINALFINAL/} as follows:
+\begin{itemize}[leftmargin=*]
+    \item \path{Final_Submission.pdf}: Compiled final academic submission report.
+    \item \path{LaTeX/}: Modular \LaTeX{} source files (\path{Final_Submission.tex}, \path{sec01_problem1.tex} through \path{sec09_conclusion.tex}, and \path{app_A_problem1.tex} through \path{app_N_reproducibility.tex}).
+    \item \path{Problem1_FreeFem/}: FreeFEM++ v4.17 scripts (\path{Problem1_Part2a.edp}, \path{Problem1_Part2b.edp}) and verified numerical output logs (\path{Part2a_results.txt}, \path{Part2b_results.txt}).
+    \item \path{Problem2_MATLAB/}: Self-contained MATLAB R2026b FEM solver (\path{build_chassis_mesh_hierarchy.m}, \path{assemble_wave_fem.m}, \path{solve_wave_newmark.m}, \path{run_problem2_solution.m}, \path{verify_mms.m}, \path{run_experimental_freq_fem.m}, and \path{generate_validation_figures.m}) plus verified \path{.mat} and \path{.csv} results.
+    \item \path{Experiment/Acquisition_Code/}: FastAPI/SQLite cloud broker (\path{emlab_broker.py}), Windows~10 RTL-SDR acquisition station (\path{rtlsdr_station_v2.py}), experiment orchestrator (\path{emlab_orchestrator.py}), spatial sweep runner (\path{run_distance_point.py}), and quantitative post-processing script (\path{process_experiment_data.py}).
+    \item \path{Experiment/Raw_Data/}: Complete compressed NumPy (\path{.npz}) archives for all $106$ hardware acquisitions (preliminary wideband scans, $13$-band lock-in screening, $4$-kernel comparisons, $78$ spatial repetitions, and $4$ sixty-second reference captures) containing raw complex baseband bursts $z(t)=I(t)+jQ(t)$, per-block monotonic and UTC timestamps, clipping fractions, and $512$-bin/$4096$-bin Welch PSDs.
+    \item \path{Experiment/Processed_Data/} and \path{Experiment/Metadata/}: Machine-readable CSV/MAT summaries, synchronized JSON run logs, and RTT clock-offset records.
+    \item \path{Figures/}, \path{References/references.bib}, \path{setup.jpeg}, \path{README.md}, and \path{Validation_Summary.md}.
+\end{itemize}
+
+\subsection{Reproducing Numerical Simulations and Experimental Processing}
+\begin{enumerate}[leftmargin=*, label=\arabic*.]
+    \item \textbf{Problem~1 (FreeFEM++):} Inside \path{Problem1_FreeFem/}, execute \path{FreeFem++ -nw Problem1_Part2a.edp} and \path{FreeFem++ -nw Problem1_Part2b.edp}.
+    \item \textbf{Problem~2 Baseline \& MMS (MATLAB):} Inside \path{Problem2_MATLAB/}, run \path{matlab -batch "verify_mms"} and \path{matlab -batch "run_problem2_solution"}.
+    \item \textbf{Problem~2 Experimental-Frequency FEM \& Sensitivity:} Inside \path{Problem2_MATLAB/}, run \path{matlab -batch "run_experimental_freq_fem"}.
+    \item \textbf{Experimental Post-Processing \& Validation Figures:} Run \path{python Experiment/Acquisition_Code/process_experiment_data.py} to regenerate all CSV/MAT tables directly from \path{Experiment/Raw_Data/*.npz}, followed by \path{matlab -batch "generate_validation_figures"} inside \path{Problem2_MATLAB/} to regenerate all eight comparison figures in \path{Figures/exp/}.
+    \item \textbf{\LaTeX{} Compilation:} Inside \path{LaTeX/}, compile \path{Final_Submission.tex} via \path{tectonic Final_Submission.tex} (or \path{pdflatex}, \path{bibtex}, and two additional \path{pdflatex} passes).
+\end{enumerate}

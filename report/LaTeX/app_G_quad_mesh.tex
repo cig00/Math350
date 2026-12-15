@@ -1,0 +1,282 @@
+% Auto-structured preservation of full mathematical derivations from technical report
+\section{Numerical Quadrature, Graded Triangulation, and Nested Prolongation}
+\label{app:quad_mesh}
+
+\subsection{Numerical Quadrature}
+
+For spatial forcing integrals, the three-point
+edge-midpoint quadrature rule may be used.
+
+Let
+
+\begin{align}
+    M_{12}&=\frac{P+Q}{2},\\
+    M_{23}&=\frac{Q+R}{2},\\
+    M_{31}&=\frac{R+P}{2}.
+\end{align}
+
+Then
+
+\begin{equation}
+    \boxed{
+    \int_T h(x,y)\,\dd A
+    \approx
+    \frac{\abs{T}}{3}
+    \left[
+        h(M_{12})
+        +
+        h(M_{23})
+        +
+        h(M_{31})
+    \right]
+    }.
+\end{equation}
+
+This quadrature rule is exact for polynomials
+of total degree at most two.
+
+For smooth non-polynomial forcing functions, the
+quadrature introduces an approximation error that
+must remain sufficiently small relative to the
+discretization error.
+
+For boundary integrals, Simpson's rule gives
+
+\begin{equation}
+    \int_E h\,\dd\sigma
+    \approx
+    \frac{\abs{E}}{6}
+    \left[
+        h(A)
+        +
+        4h\left(\frac{A+B}{2}\right)
+        +
+        h(B)
+    \right].
+\end{equation}
+
+This rule is exact for polynomials of degree at
+most three along the boundary edge.
+
+% =========================================================
+% SECTION 4
+% =========================================================
+
+\medskip
+\subsection{Graded Conforming Mesh Generation}
+
+A graded mesh is employed to place additional
+resolution near the chassis walls and the
+ventilation aperture.
+
+The geometry breakpoints include
+
+\begin{equation}
+    x\in
+    \{-0.6,0,0.45,0.8\}
+    \ \mathrm{m},
+\end{equation}
+
+and
+
+\begin{equation}
+    y\in
+    \{-0.6,-0.10,-0.04,0,0.04,0.10,0.6\}
+    \ \mathrm{m}.
+\end{equation}
+
+The mesh must conform to the metallic segments
+and preserve the opening between the two
+ventilation tips.
+
+To distribute nodes nonuniformly, define a
+positive density function
+
+\begin{equation}
+    \rho_x(x)
+    \propto
+    \frac{1}{h_x(x)},
+\end{equation}
+
+where $h_x(x)$ is the desired local spacing.
+
+Define the normalized cumulative coordinate
+
+\begin{equation}
+    \xi(x)
+    =
+    \frac{
+        \displaystyle\int_{x_0}^{x}\rho_x(s)\,\dd s
+    }{
+        \displaystyle\int_{x_0}^{x_1}\rho_x(s)\,\dd s
+    }.
+\end{equation}
+
+The mesh coordinates can then be obtained through
+
+\begin{equation}
+    x_k
+    =
+    \xi^{-1}
+    \left(
+        \frac{k}{M}
+    \right),
+    \qquad
+    k=0,\ldots,M.
+\end{equation}
+
+An analogous construction may be used in the
+$y$ direction.
+
+This allows node concentration near geometric
+features without requiring uniform refinement
+throughout the entire exterior domain.
+
+% ---------------------------------------------------------
+
+\subsection{Nested Mesh Hierarchy}
+
+Uniform midpoint refinement subdivides each
+triangle into four child triangles.
+
+This produces nested finite element spaces
+
+\begin{equation}
+    S_{h_0}
+    \subset
+    S_{h_0/2}
+    \subset
+    S_{h_0/4}.
+\end{equation}
+
+The reported mesh hierarchy is shown below.
+
+\begin{table}[H]
+\centering
+\small
+
+\begin{tabular}{lrrrrrr}
+\toprule
+Level
+&
+$h$ (mm)
+&
+Nodes
+&
+Elements
+&
+Free
+&
+PEC
+&
+ABC edges
+\\
+\midrule
+Coarse
+&12
+&4488
+&8700
+&4385
+&103
+&274
+\\
+Medium
+&6
+&17675
+&34800
+&17470
+&205
+&548
+\\
+Fine
+&3
+&70149
+&139200
+&69740
+&409
+&1096
+\\
+\bottomrule
+\end{tabular}
+
+\caption{Reported nested finite element meshes.
+The values of $h$ are nominal mesh-size parameters.}
+
+\end{table}
+
+The element counts satisfy
+
+\begin{equation}
+    8700
+    \longrightarrow
+    34800
+    \longrightarrow
+    139200.
+\end{equation}
+
+Each refinement multiplies the number of
+triangles by four.
+
+The number of absorbing boundary edges
+doubles under each refinement:
+
+\begin{equation}
+    274
+    \longrightarrow
+    548
+    \longrightarrow
+    1096.
+\end{equation}
+
+% ---------------------------------------------------------
+
+\subsection{Prolongation Operators}
+
+Since the finite element spaces are nested,
+a coarse-grid finite element function can
+be represented exactly within the refined
+finite element space.
+
+Let
+
+\begin{equation}
+    P_{1\rightarrow2}
+\end{equation}
+
+denote the prolongation matrix from Level 1
+to Level 2.
+
+Similarly,
+
+\begin{equation}
+    P_{2\rightarrow3}
+\end{equation}
+
+maps Level 2 to Level 3.
+
+The direct coarse-to-fine prolongation is
+
+\begin{equation}
+    P_{1\rightarrow3}
+    =
+    P_{2\rightarrow3}
+    P_{1\rightarrow2}.
+\end{equation}
+
+For example,
+
+\begin{equation}
+    U_1^{(3)}
+    =
+    P_{1\rightarrow3}U_1
+\end{equation}
+
+represents the coarse solution on the fine mesh.
+
+Under conforming nested refinement and exact
+nodal prolongation, this operation does not
+introduce an additional interpolation
+approximation to the original piecewise-linear
+coarse finite element function.
+
+% ---------------------------------------------------------

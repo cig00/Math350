@@ -1,0 +1,202 @@
+// =========================================================================
+// Math 350 - Problem 1, Part II(a): SolveStructV1 & SolveAdaptV1
+// Exact solution: u(x,y) = exp(-x*y), b = 1, c = 0.1
+// =========================================================================
+
+verbosity = 0;
+
+// Problem parameters and analytical data from Part II(a)(i)
+real cVal = 0.1;
+real bVal = 1.0;
+
+func uex  = exp(-x*y);
+func uxex = -y*exp(-x*y);
+func uyex = -x*exp(-x*y);
+
+func f   = (1.0 + cVal*(x + y) - x^2 - y^2)*exp(-x*y);
+func g   = exp(-x*y);
+func sFA = 0.0;                 // on (FA]: y = x
+func sAB = x - cVal;            // on [AB]: y = 0
+func sBC = (cVal - y)*exp(-y);  // on [BC): x = 1
+
+// -------------------------------------------------------------------------
+// Structured mesh builder for Omega = Omega1 U Omega2
+// Labels: 1=(FA], 2=[AB], 3=[BC) [Neumann]; 4=[CD], 5=[DE], 6=[EF] [Dirichlet]
+// -------------------------------------------------------------------------
+macro BuildStructMesh(Th, h)
+{
+    int n = int(1.0/h + 0.5);
+    int[int] labs1  = [2, 3, 4, 0];
+    int[int] labs2m = [0, 0, 0, 6];
+    int[int] labs2b = [0, 0, 0, 6];
+    int[int] labs2t = [0, 0, 0, 6];
+
+    mesh Th1   = square(n, n, [x,     y],     flags=0, label=labs1);
+    mesh Th2m  = square(n, n, [x - 1, y],     flags=0, label=labs2m);
+    mesh Th2b0 = square(n, n, [x - 1, y - 1], flags=0, label=labs2b);
+    mesh Th2b  = trunc(Th2b0, (y > x), label=1);
+    mesh Th2t0 = square(n, n, [x - 1, y + 1], flags=2, label=labs2t);
+    mesh Th2t  = trunc(Th2t0, (x + y < 1.0), label=5);
+
+    Th = Th1 + Th2m + Th2b + Th2t;
+    Th = change(Th, rmInternalEdges=true);
+} // EOM
+
+// -------------------------------------------------------------------------
+// Algorithm 1: SolveStructV1 (Structured uniform mesh, P1 FEM)
+// -------------------------------------------------------------------------
+macro SolveStructV1(h, errL2, errH1, nVertices, savePlots, tag)
+{
+    mesh Th;
+    BuildStructMesh(Th, h);
+
+    fespace Vh(Th, P1);
+    Vh u, v;
+
+    solve DiffConvStruct1(u, v)
+        = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v)
+                    + cVal*u*(dx(v) + dy(v))
+                    + bVal*u*v)
+        - int2d(Th)(f*v)
+        - int1d(Th, 1)(sFA*v)
+        - int1d(Th, 2)(sAB*v)
+        - int1d(Th, 3)(sBC*v)
+        + on(4, 5, 6, u = g);
+
+    errL2 = sqrt(int2d(Th)((u - uex)^2));
+    errH1 = sqrt(int2d(Th)((u - uex)^2 + (dx(u) - uxex)^2 + (dy(u) - uyex)^2));
+    nVertices = Th.nv;
+
+    if (savePlots) {
+        plot(Th, wait=false, ps="StructV1_mesh_" + tag + ".eps",
+             cmm="SolveStructV1 Mesh (h=" + h + ")");
+        plot(u, fill=true, value=true, wait=false, ps="StructV1_sol_" + tag + ".eps",
+             cmm="SolveStructV1 Solution (h=" + h + ")");
+    }
+} // EOM
+
+// -------------------------------------------------------------------------
+// Algorithm 2: SolveAdaptV1 (Structured mesh + adaptmesh, P1 FEM)
+// -------------------------------------------------------------------------
+macro SolveAdaptV1(h, errL2, errH1, nVertices, savePlots, tag)
+{
+    mesh Th;
+    BuildStructMesh(Th, h);
+
+    fespace Vh(Th, P1);
+    Vh u, v;
+
+    /* Step 1: Solve on initial structured mesh */
+    solve DiffConvInit1(u, v)
+        = int2d(Th)(dx(u)*dx(v) + dy(u)*dy(v)
+                    + cVal*u*(dx(v) + dy(v))
+                    + bVal*u*v)
+        - int2d(Th)(f*v)
+        - int1d(Th, 1)(sFA*v)
+        - int1d(Th, 2)(sAB*v)
+        - int1d(Th, 3)(sBC*v)
+        + on(4, 5, 6, u = g);
+
+    /* Step 2: Adapt mesh based on u (err scaled as h^2 for convergence test) */
+    mesh ThA = adaptmesh(Th, u, err=h^2, nbvx=100000);
+
+    /* Step 3: Re-solve on adapted mesh */
+    fespace VhA(ThA, P1);
+    VhA uA, vA;
+
+    solve DiffConvAdapt1(uA, vA)
+        = int2d(ThA)(dx(uA)*dx(vA) + dy(uA)*dy(vA)
+                     + cVal*uA*(dx(vA) + dy(vA))
+                     + bVal*uA*vA)
+        - int2d(ThA)(f*vA)
+        - int1d(ThA, 1)(sFA*vA)
+        - int1d(ThA, 2)(sAB*vA)
+        - int1d(ThA, 3)(sBC*vA)
+        + on(4, 5, 6, uA = g);
+
+    errL2 = sqrt(int2d(ThA)((uA - uex)^2));
+    errH1 = sqrt(int2d(ThA)((uA - uex)^2 + (dx(uA) - uxex)^2 + (dy(uA) - uyex)^2));
+    nVertices = ThA.nv;
+
+    if (savePlots) {
+        plot(ThA, wait=false, ps="AdaptV1_mesh_" + tag + ".eps",
+             cmm="SolveAdaptV1 Adapted Mesh (initial h=" + h + ")");
+        plot(uA, fill=true, value=true, wait=false, ps="AdaptV1_sol_" + tag + ".eps",
+             cmm="SolveAdaptV1 Solution (initial h=" + h + ")");
+    }
+} // EOM
+
+// -------------------------------------------------------------------------
+// Geometry & Boundary-Label Sanity Check
+// -------------------------------------------------------------------------
+ofstream fout("Part2a_results.txt");
+
+{
+    mesh ThCheck;
+    BuildStructMesh(ThCheck, 0.125);
+    real area = int2d(ThCheck)(1.0);
+    real L1 = int1d(ThCheck, 1)(1.0);
+    real L2 = int1d(ThCheck, 2)(1.0);
+    real L3 = int1d(ThCheck, 3)(1.0);
+    real L4 = int1d(ThCheck, 4)(1.0);
+    real L5 = int1d(ThCheck, 5)(1.0);
+    real L6 = int1d(ThCheck, 6)(1.0);
+
+    cout << "Geometry Check:" << endl;
+    cout << "  Area(Omega) = " << area << " (expected 3.0)" << endl;
+    cout << "  Edge lengths: (FA]=" << L1 << " [AB]=" << L2 << " [BC)=" << L3
+         << " [CD]=" << L4 << " [DE]=" << L5 << " [EF]=" << L6 << endl << endl;
+}
+
+// -------------------------------------------------------------------------
+// Part II(a)(iii): Run tests for h = 1/8, 1/16, 1/32
+// -------------------------------------------------------------------------
+real[int] hList = [1.0/8.0, 1.0/16.0, 1.0/32.0];
+string[int] tags = ["h8", "h16", "h32"];
+
+real[int] sL2(3), sH1(3), aL2(3), aH1(3);
+int[int]  sNv(3), aNv(3);
+
+cout << "================ SolveStructV1 ================" << endl;
+cout << "h\t\tNv\tL2 Error\tH1 Error\tp(L2)\tp(H1)" << endl;
+fout << "================ SolveStructV1 ================" << endl;
+fout << "h\tNv\tL2_Error\tH1_Error\tp_L2\tp_H1" << endl;
+
+for (int i = 0; i < 3; i++) {
+    bool doPlot = (i == 2); // export EPS plots at h = 1/32 (set true for all)
+    SolveStructV1(hList[i], sL2[i], sH1[i], sNv[i], doPlot, tags[i]);
+    if (i == 0) {
+        cout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i] << "\t-\t-" << endl;
+        fout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i] << "\t-\t-" << endl;
+    } else {
+        real pL2 = log(sL2[i-1]/sL2[i]) / log(2.0);
+        real pH1 = log(sH1[i-1]/sH1[i]) / log(2.0);
+        cout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i]
+             << "\t" << pL2 << "\t" << pH1 << endl;
+        fout << hList[i] << "\t" << sNv[i] << "\t" << sL2[i] << "\t" << sH1[i]
+             << "\t" << pL2 << "\t" << pH1 << endl;
+    }
+}
+
+cout << endl << "================ SolveAdaptV1 =================" << endl;
+cout << "h_init\t\tNv\tL2 Error\tH1 Error\tp(L2)\tp(H1)" << endl;
+fout << endl << "================ SolveAdaptV1 =================" << endl;
+fout << "h_init\tNv\tL2_Error\tH1_Error\tp_L2\tp_H1" << endl;
+
+for (int i = 0; i < 3; i++) {
+    bool doPlot = (i == 2); // export EPS plots at h = 1/32
+    SolveAdaptV1(hList[i], aL2[i], aH1[i], aNv[i], doPlot, tags[i]);
+    if (i == 0) {
+        cout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i] << "\t-\t-" << endl;
+        fout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i] << "\t-\t-" << endl;
+    } else {
+        real pL2 = log(aL2[i-1]/aL2[i]) / log(2.0);
+        real pH1 = log(aH1[i-1]/aH1[i]) / log(2.0);
+        cout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i]
+             << "\t" << pL2 << "\t" << pH1 << endl;
+        fout << hList[i] << "\t" << aNv[i] << "\t" << aL2[i] << "\t" << aH1[i]
+             << "\t" << pL2 << "\t" << pH1 << endl;
+    }
+}
+
+cout << endl << "Saved tables to Part2a_results.txt" << endl;

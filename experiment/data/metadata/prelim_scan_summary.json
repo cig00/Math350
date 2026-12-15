@@ -1,0 +1,326 @@
+{
+  "gain_db": 28.0,
+  "sample_rate_hz": 2400000.0,
+  "bands": [
+    {
+      "center_mhz": 50.0,
+      "band_dp_db": 0.6363296508789062,
+      "max_bin_dp_db": 1.5820465087890625,
+      "best_freq_mhz": 49.60625,
+      "idle_floor_dbfs": -57.908485412597656,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 66.0,
+      "band_dp_db": 1.302541732788086,
+      "max_bin_dp_db": 4.64825439453125,
+      "best_freq_mhz": 65.5359375,
+      "idle_floor_dbfs": -61.4285888671875,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 75.0,
+      "band_dp_db": 0.05868339538574219,
+      "max_bin_dp_db": 5.6967620849609375,
+      "best_freq_mhz": 75.77578125,
+      "idle_floor_dbfs": -57.310523986816406,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 80.0,
+      "band_dp_db": -0.022401809692382812,
+      "max_bin_dp_db": 1.02130126953125,
+      "best_freq_mhz": 80.55078125,
+      "idle_floor_dbfs": -52.63140869140625,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 98.0,
+      "band_dp_db": -0.02471160888671875,
+      "max_bin_dp_db": 2.739490509033203,
+      "best_freq_mhz": 97.10703125,
+      "idle_floor_dbfs": -58.62873077392578,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 100.0,
+      "band_dp_db": 0.03701972961425781,
+      "max_bin_dp_db": 5.5059661865234375,
+      "best_freq_mhz": 99.5265625,
+      "idle_floor_dbfs": -58.59028625488281,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 102.0,
+      "band_dp_db": -0.013906478881835938,
+      "max_bin_dp_db": 1.9462928771972656,
+      "best_freq_mhz": 101.83828125,
+      "idle_floor_dbfs": -58.62092208862305,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 110.0,
+      "band_dp_db": 0.057586669921875,
+      "max_bin_dp_db": 0.9200553894042969,
+      "best_freq_mhz": 110.05625,
+      "idle_floor_dbfs": -60.07160949707031,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 120.0,
+      "band_dp_db": 0.303924560546875,
+      "max_bin_dp_db": 1.2861099243164062,
+      "best_freq_mhz": 120.5015625,
+      "idle_floor_dbfs": -67.13519287109375,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 133.0,
+      "band_dp_db": 0.039337158203125,
+      "max_bin_dp_db": 0.9994430541992188,
+      "best_freq_mhz": 132.203125,
+      "idle_floor_dbfs": -64.59376525878906,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 144.0,
+      "band_dp_db": -0.02336883544921875,
+      "max_bin_dp_db": 1.1943283081054688,
+      "best_freq_mhz": 143.92734375,
+      "idle_floor_dbfs": -64.88520812988281,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 150.0,
+      "band_dp_db": 0.032115936279296875,
+      "max_bin_dp_db": 2.2603492736816406,
+      "best_freq_mhz": 150.6421875,
+      "idle_floor_dbfs": -64.26748657226562,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 166.0,
+      "band_dp_db": 5.011219024658203,
+      "max_bin_dp_db": 29.052875518798828,
+      "best_freq_mhz": 166.10078125,
+      "idle_floor_dbfs": -59.299224853515625,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 180.0,
+      "band_dp_db": 0.15055084228515625,
+      "max_bin_dp_db": 1.4071121215820312,
+      "best_freq_mhz": 180.52265625,
+      "idle_floor_dbfs": -65.59095764160156,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 200.0,
+      "band_dp_db": 0.10153961181640625,
+      "max_bin_dp_db": 1.3653984069824219,
+      "best_freq_mhz": 200.5953125,
+      "idle_floor_dbfs": -61.66743469238281,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 220.0,
+      "band_dp_db": 0.052387237548828125,
+      "max_bin_dp_db": 1.3503494262695312,
+      "best_freq_mhz": 220.5109375,
+      "idle_floor_dbfs": -65.92964172363281,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 240.0,
+      "band_dp_db": -0.061817169189453125,
+      "max_bin_dp_db": 0.8048324584960938,
+      "best_freq_mhz": 240.48984375,
+      "idle_floor_dbfs": -69.01565551757812,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 250.0,
+      "band_dp_db": -0.08841323852539062,
+      "max_bin_dp_db": 0.874603271484375,
+      "best_freq_mhz": 249.39296875,
+      "idle_floor_dbfs": -67.32075500488281,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 266.0,
+      "band_dp_db": 0.0291290283203125,
+      "max_bin_dp_db": 0.961029052734375,
+      "best_freq_mhz": 265.625,
+      "idle_floor_dbfs": -67.94590759277344,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 280.0,
+      "band_dp_db": -0.02198028564453125,
+      "max_bin_dp_db": 1.0374794006347656,
+      "best_freq_mhz": 280.46875,
+      "idle_floor_dbfs": -63.474159240722656,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 300.0,
+      "band_dp_db": -0.06646728515625,
+      "max_bin_dp_db": 0.8958206176757812,
+      "best_freq_mhz": 299.221875,
+      "idle_floor_dbfs": -68.40214538574219,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 333.0,
+      "band_dp_db": 0.0230712890625,
+      "max_bin_dp_db": 1.2496414184570312,
+      "best_freq_mhz": 332.97890625,
+      "idle_floor_dbfs": -68.0169677734375,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 350.0,
+      "band_dp_db": 0.046039581298828125,
+      "max_bin_dp_db": 1.0421829223632812,
+      "best_freq_mhz": 350.13125,
+      "idle_floor_dbfs": -68.2734375,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 375.0,
+      "band_dp_db": 0.036834716796875,
+      "max_bin_dp_db": 1.3220748901367188,
+      "best_freq_mhz": 375.3421875,
+      "idle_floor_dbfs": -66.86734008789062,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 400.0,
+      "band_dp_db": -0.03714752197265625,
+      "max_bin_dp_db": 0.741363525390625,
+      "best_freq_mhz": 399.63671875,
+      "idle_floor_dbfs": -65.92013549804688,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 433.0,
+      "band_dp_db": 0.05127525329589844,
+      "max_bin_dp_db": 1.0795135498046875,
+      "best_freq_mhz": 432.8828125,
+      "idle_floor_dbfs": -65.86820220947266,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 450.0,
+      "band_dp_db": 0.7792854309082031,
+      "max_bin_dp_db": 2.5783309936523438,
+      "best_freq_mhz": 450.1546875,
+      "idle_floor_dbfs": -64.05345916748047,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 500.0,
+      "band_dp_db": 0.022869110107421875,
+      "max_bin_dp_db": 1.6403732299804688,
+      "best_freq_mhz": 499.7140625,
+      "idle_floor_dbfs": -60.88071823120117,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 533.0,
+      "band_dp_db": 0.14947891235351562,
+      "max_bin_dp_db": 1.1826095581054688,
+      "best_freq_mhz": 533.74765625,
+      "idle_floor_dbfs": -67.99153137207031,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 600.0,
+      "band_dp_db": -0.08935546875,
+      "max_bin_dp_db": 1.1936416625976562,
+      "best_freq_mhz": 600.71953125,
+      "idle_floor_dbfs": -68.14102172851562,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 666.0,
+      "band_dp_db": -0.00014495849609375,
+      "max_bin_dp_db": 1.0271072387695312,
+      "best_freq_mhz": 665.12578125,
+      "idle_floor_dbfs": -68.95770263671875,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 700.0,
+      "band_dp_db": 0.012828826904296875,
+      "max_bin_dp_db": 0.9436874389648438,
+      "best_freq_mhz": 700.4875,
+      "idle_floor_dbfs": -69.57081604003906,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 750.0,
+      "band_dp_db": 1.2176742553710938,
+      "max_bin_dp_db": 2.7719078063964844,
+      "best_freq_mhz": 750.009375,
+      "idle_floor_dbfs": -69.69092559814453,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 800.0,
+      "band_dp_db": -0.5927085876464844,
+      "max_bin_dp_db": 1.4605827331542969,
+      "best_freq_mhz": 800.8953125,
+      "idle_floor_dbfs": -61.51166534423828,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 900.0,
+      "band_dp_db": 0.01726531982421875,
+      "max_bin_dp_db": 0.8895263671875,
+      "best_freq_mhz": 899.38125,
+      "idle_floor_dbfs": -70.02604675292969,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 998.0,
+      "band_dp_db": 0.030574798583984375,
+      "max_bin_dp_db": 1.1168746948242188,
+      "best_freq_mhz": 998.1125,
+      "idle_floor_dbfs": -70.14091491699219,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 1000.0,
+      "band_dp_db": 0.001049041748046875,
+      "max_bin_dp_db": 1.0308609008789062,
+      "best_freq_mhz": 1000.39609375,
+      "idle_floor_dbfs": -70.05459594726562,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 1002.0,
+      "band_dp_db": 0.02811431884765625,
+      "max_bin_dp_db": 1.0479354858398438,
+      "best_freq_mhz": 1001.55,
+      "idle_floor_dbfs": -70.14350128173828,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 1050.0,
+      "band_dp_db": 0.1521453857421875,
+      "max_bin_dp_db": 1.4821853637695312,
+      "best_freq_mhz": 1049.19375,
+      "idle_floor_dbfs": -70.32058715820312,
+      "clip_max_pct": 0.0
+    },
+    {
+      "center_mhz": 1100.0,
+      "band_dp_db": 0.06261825561523438,
+      "max_bin_dp_db": 1.3406753540039062,
+      "best_freq_mhz": 1099.353125,
+      "idle_floor_dbfs": -67.74156188964844,
+      "clip_max_pct": 0.0
+    }
+  ]
+}
