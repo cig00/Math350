@@ -130,10 +130,12 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item "report/Final_Submission.pdf" "release_assets/Final_Submission.pdf"
-          Get-ChildItem "release_assets" -File | Sort-Object Name | ForEach-Object {
-            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$h  $($_.Name)"
-          } | Out-File -FilePath "release_assets/SHA256SUMS.txt" -Encoding ascii
+          $files = Get-ChildItem "release_assets" -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | Sort-Object Name
+          $lines = foreach ($f in $files) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($f.Name)"
+          }
+          $lines | Out-File -FilePath "release_assets/SHA256SUMS.txt" -Encoding ascii
           Get-Content "release_assets/SHA256SUMS.txt"
 
       - name: Determine release tag
